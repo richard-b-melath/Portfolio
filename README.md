@@ -6,7 +6,7 @@ This is the personal portfolio website of **Richard B Melath**, an AI & Software
 
 ## 🚀 Live Demo
 
-**Portfolio URL**: https://richard-b-melath.github.io/Portfolio/
+**Portfolio URL**: https://richardbmelath.vercel.app/
 
 ## 👨‍💻 About Richard
 
