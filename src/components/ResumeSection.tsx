@@ -29,6 +29,18 @@ const experiences = [
       'Built LLM features, RAG pipelines and intelligent automation systems',
     ],
     tech: ['LLMs', 'RAG', 'Automation', 'Web Development'],
+    de: {
+      role: 'KI- & Softwareentwickler (Teilzeit)',
+      company: 'DotGen.co (freiberufliches Team)',
+      location: 'Indien',
+      type: 'Freiberuflich',
+      summary: 'Kundenwebsites und KI-Funktionen in einem freiberuflichen Team entwickelt.',
+      highlights: [
+        'Zwei Kundenwebsites komplett umgesetzt; beide sind live im Einsatz',
+        'Kundenanforderungen erhoben und die Umsetzung im Team koordiniert',
+        'LLM-Funktionen, RAG-Pipelines und intelligente Automatisierungssysteme entwickelt',
+      ],
+    },
   },
   {
     role: 'Software Developer',
@@ -44,6 +56,19 @@ const experiences = [
       'Contributed to the high-level scalable system architecture design',
     ],
     tech: ['FastAPI', 'Python', 'React', 'MongoDB', 'Docker'],
+    de: {
+      role: 'Softwareentwickler',
+      company: 'DoctorAssist.ai (Saraswatha Healthcare Research Pvt. Ltd.)',
+      location: 'Bangalore, Indien',
+      type: 'Angestellt',
+      summary: 'Als Softwareentwickler angestellt und Funktionen für die KI-gestützte medizinische Softwareplattform des Unternehmens entwickelt.',
+      highlights: [
+        'Backend-Dienste mit FastAPI und Frontend-Komponenten mit React entworfen und umgesetzt',
+        'Anwendungsdaten und Schemas mit MongoDB verwaltet',
+        'Microservices mit Docker containerisiert, für skalierbare und einheitliche Deployments',
+        'Am Entwurf der skalierbaren Systemarchitektur mitgewirkt',
+      ],
+    },
   },
   {
     role: 'AI & Automation Intern',
@@ -59,6 +84,19 @@ const experiences = [
       'Collaborated with development teams to test and improve automation reliability',
     ],
     tech: ['Python', 'PDFPlumber', 'Tabula', 'NLP', 'Process Automation'],
+    de: {
+      role: 'Praktikant für KI & Automatisierung',
+      company: 'Senscript Technologies Pvt. Ltd.',
+      location: 'Kochi, Indien',
+      type: 'KI-Praktikum im Unternehmen',
+      summary: 'Pipelines zur Datenextraktion aus Dokumenten und automatisierte E-Mail-Antwortsysteme entwickelt.',
+      highlights: [
+        'Strukturierte und unstrukturierte Daten mit PDFPlumber und Tabula aus PDFs extrahiert',
+        'Automatisiertes E-Mail-System entwickelt, das eingehende Nachrichten analysiert und passende Antworten erstellt',
+        'Extrahierte Geschäftsdaten für nachgelagerte Pipelines aufbereitet',
+        'Gemeinsam mit den Entwicklungsteams die Zuverlässigkeit der Automatisierung getestet und verbessert',
+      ],
+    },
   },
   {
     role: 'AI Intern',
@@ -74,6 +112,19 @@ const experiences = [
       'Refined prompt safety and response accuracy with the core engineering team',
     ],
     tech: ['Python', 'ChatGPT API', 'LLMs', 'Flask', 'Civic Tech'],
+    de: {
+      role: 'KI-Praktikant',
+      company: 'Information Kerala Mission (Regierung von Kerala)',
+      location: 'Kerala, Indien',
+      type: 'Digitale Verwaltung',
+      summary: 'KI-gestützten Chatbot für die staatliche Abfallwirtschaftsplattform Harithamithram entwickelt.',
+      highlights: [
+        'ChatGPT API für kontextbezogene Antworten mit strukturierten Behördendatenbanken verbunden',
+        'Dialogfunktionen für Abholtermine, häufige Fragen und Störungsmeldungen entwickelt',
+        'Bürgern den Zugang zu kommunalen Diensten per KI-Chat erleichtert',
+        'Prompt-Sicherheit und Antwortgenauigkeit gemeinsam mit dem Entwicklungsteam verbessert',
+      ],
+    },
   },
 ];
 
@@ -280,9 +331,9 @@ export const ResumeSection = () => {
         {/* Tab 1: Experience Timeline */}
         {activeTab === 'experience' && (
           <div className="space-y-6">
-            {experiences.map((exp, index) => (
+            {experiences.map(({ de, ...en }) => (language === 'de' ? { ...en, ...de } : en)).map((exp, index) => (
               <motion.div
-                key={exp.role + exp.company}
+                key={exp.period}
                 initial={{ opacity: 0, y: 15 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, delay: index * 0.08 }}
