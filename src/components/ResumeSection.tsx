@@ -17,6 +17,20 @@ import { useLanguage } from '@/context/LanguageContext';
 
 const experiences = [
   {
+    role: 'AI & Software Developer (Part-time)',
+    company: 'DotGen.co (Freelance Team)',
+    location: 'India',
+    period: '03/2026 – 09/2026',
+    type: 'Freelance',
+    summary: 'Built client websites and AI features as part of a freelance team.',
+    highlights: [
+      'Delivered two client websites end-to-end; both are live business sites',
+      'Gathered client requirements and coordinated delivery within the team',
+      'Built LLM features, RAG pipelines and intelligent automation systems',
+    ],
+    tech: ['LLMs', 'RAG', 'Automation', 'Web Development'],
+  },
+  {
     role: 'Software Developer',
     company: 'DoctorAssist.ai (Saraswatha Healthcare Research Pvt. Ltd.)',
     location: 'Bangalore, India',

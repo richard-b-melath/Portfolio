@@ -170,7 +170,7 @@ const Index = () => {
       <footer className="px-4 sm:px-6 pt-14 pb-24 md:pb-20 bg-paper text-ink border-t border-ink/15 relative z-10">
         <div className="mx-auto max-w-6xl grid gap-10 md:grid-cols-[1.4fr_1fr] items-end">
           <div>
-            <p className="font-display text-5xl sm:text-6xl leading-none">Richard B Melath</p>
+            <p className="font-display text-5xl sm:text-6xl leading-none">Richard Biju Melath</p>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft max-w-sm">
               AI & Software Developer specializing in multi-agent systems, large language model architectures, and scalable cloud backends.
             </p>

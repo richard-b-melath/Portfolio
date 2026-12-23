@@ -187,7 +187,7 @@ ENVIRONMENT & EASTER EGGS:
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'output',
-          text: 'EXPERIENCE: DoctorAssist.ai (Software Dev), Senscript (AI & Automation), Information Kerala Mission (Civic AI). Education: M.Sc. Data Science Trier, B.Tech CSE AI (8.52 CGPA).',
+          text: 'EXPERIENCE: DotGen.co (AI & Software Dev), DoctorAssist.ai (Software Dev), Senscript (AI & Automation), Information Kerala Mission (Civic AI). Education: M.Sc. Data Science Trier, B.Tech CSE AI (8.52 CGPA).',
         });
         onNavigate('resume');
         break;
