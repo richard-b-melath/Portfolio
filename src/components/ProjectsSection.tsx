@@ -56,7 +56,7 @@ const projects: ProjectItem[] = [
     title: 'Shankarani – Campus Digital Assistant',
     subtitle: 'Dynamic Web-Scraping & Institutional RAG Assistant',
     category: 'AI & Multi-Agent',
-    badge: 'Institutional Award Winner',
+    badge: 'Certificate of Appreciation',
     image: '/shankarani1.jpg',
     description: 'Built an AI assistant for Adi Shankara Institute that dynamically extracts website circulars and indexes academic updates to answer thousands of student inquiries in real time. The project inspired the formation of DotGen, an early-stage AI venture.',
     architecture: [
