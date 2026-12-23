@@ -1,11 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { useEnvironment, WeatherType } from '@/context/EnvironmentContext';
 
+const COLUMN = 4;
+const MELT_RADIUS = 85;
+
+/** Deepest the snow may get at x: rolling drifts, 24 to 46px. */
+const driftLimit = (x: number) => 35 + Math.sin(x * 0.006) * 7 + Math.sin(x * 0.017 + 2) * 4;
+
 export const WeatherCanvas = ({ className }: { className?: string } = {}) => {
   const { weather } = useEnvironment();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mousePos = useRef({ x: -2000, y: -2000, vx: 0, vy: 0, isHovering: false });
   const splashesRef = useRef<{ x: number; y: number; vx: number; vy: number; alpha: number; r: number }[]>([]);
+
+  // Depth of settled snow per column, kept while the weather changes so it can thaw
+  const drift = useRef<number[]>([]);
+  const puffs = useRef<{ x: number; y: number; vx: number; vy: number; r: number; life: number }[]>([]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -13,7 +23,7 @@ export const WeatherCanvas = ({ className }: { className?: string } = {}) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -26,6 +36,8 @@ export const WeatherCanvas = ({ className }: { className?: string } = {}) => {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.scale(dpr, dpr);
+      const columns = Math.ceil(width / COLUMN) + 1;
+      drift.current = Array.from({ length: columns }, (_, i) => drift.current[i] ?? 0);
     };
 
     setupCanvasSize();
@@ -53,7 +65,7 @@ export const WeatherCanvas = ({ className }: { className?: string } = {}) => {
       mousePos.current.isHovering = false;
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('pointermove', handleMouseMove, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
 
     // 1. SNOW PARTICLES (Winter mode)
@@ -64,6 +76,7 @@ export const WeatherCanvas = ({ className }: { className?: string } = {}) => {
       r: Math.random() * 2.4 + 0.8,
       fallSpeed: Math.random() * 1.2 + 0.7,
       driftSpeed: Math.random() * 0.6 - 0.3,
+      melt: 0,
       wobble: Math.random() * Math.PI * 2,
       wobbleSpeed: Math.random() * 0.03 + 0.015,
       alpha: Math.random() * 0.65 + 0.25,
@@ -95,6 +108,79 @@ export const WeatherCanvas = ({ className }: { className?: string } = {}) => {
 
     let windForce = 0;
 
+    const settle = (x: number, r: number) => {
+      const snow = drift.current;
+      const centre = Math.round(x / COLUMN);
+      for (let o = -6; o <= 6; o++) {
+        const i = centre + o;
+        if (i < 0 || i >= snow.length) continue;
+        const room = Math.max(0, 1 - snow[i] / driftLimit(i * COLUMN));
+        snow[i] += r * 1.1 * Math.exp((-o * o) / 10) * room;
+      }
+    };
+
+    const puff = (x: number, y: number) => {
+      if (puffs.current.length > 45) return;
+      puffs.current.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 0.7,
+        vy: -Math.random() * 0.9 - 0.3,
+        r: Math.random() * 2.5 + 1.5,
+        life: 1,
+      });
+    };
+
+    const drawDrift = (mx: number, my: number, hasMouse: boolean, snowing: boolean) => {
+      const snow = drift.current;
+
+      for (let i = 0; i < snow.length; i++) {
+        if (!snowing) snow[i] *= 0.985;
+        if (hasMouse && snow[i] > 0.3) {
+          const dist = Math.hypot(i * COLUMN - mx, height - snow[i] - my);
+          // Inside the pile counts as touching it
+          const heat = my > height - snow[i] ? Math.abs(i * COLUMN - mx) : dist;
+          if (heat < MELT_RADIUS) {
+            snow[i] *= 1 - 0.09 * (1 - heat / MELT_RADIUS);
+            if (Math.random() < 0.02) puff(i * COLUMN, height - snow[i]);
+          }
+        }
+      }
+
+      // Let steep edges slump into soft slopes
+      for (let i = 1; i < snow.length - 1; i++) {
+        snow[i] += ((snow[i - 1] + snow[i + 1]) / 2 - snow[i]) * 0.06;
+      }
+
+      if (snow.some((h) => h > 0.4)) {
+        const fill = ctx.createLinearGradient(0, height - 46, 0, height);
+        fill.addColorStop(0, '#ffffff');
+        fill.addColorStop(1, '#bccbe2');
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        snow.forEach((h, i) => ctx.lineTo(i * COLUMN, height - h));
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+
+      for (let i = puffs.current.length - 1; i >= 0; i--) {
+        const p = puffs.current[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.r += 0.05;
+        p.life -= 0.025;
+        if (p.life <= 0) {
+          puffs.current.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(200, 220, 255, ${p.life * 0.45})`;
+        ctx.fill();
+      }
+    };
+
     const render = (timestamp: number) => {
       ctx.clearRect(0, 0, width, height);
 
@@ -121,36 +207,35 @@ export const WeatherCanvas = ({ className }: { className?: string } = {}) => {
           flake.x += sway + flake.driftSpeed + windForce * (flake.layer === 'front' ? 1.5 : 0.8);
           flake.y += flake.fallSpeed;
 
-          // Interactive mouse gust deflection
+          // Flakes thaw as they near the cursor
           if (hasMouse) {
-            const dx = mx - flake.x;
-            const dy = my - flake.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 130) {
-              const push = (130 - dist) / 130;
-              flake.x -= (dx / dist) * push * 3.5;
-              flake.y -= (dy / dist) * push * 3.5;
-            }
+            const dist = Math.hypot(mx - flake.x, my - flake.y);
+            if (dist < MELT_RADIUS) flake.melt = Math.min(1, flake.melt + 0.09 * (1.3 - dist / MELT_RADIUS));
           }
 
-          // Screen wrap
-          if (flake.y > height + 10) {
+          // Land on the drift, or start again from the top once melted
+          const ground = height - (drift.current[Math.round(flake.x / COLUMN)] ?? 0);
+          const landed = flake.y >= ground;
+          if (landed || flake.melt >= 1) {
+            if (landed) settle(flake.x, flake.r * (1 - flake.melt));
+            else puff(flake.x, flake.y);
             flake.y = -10;
             flake.x = Math.random() * width;
+            flake.melt = 0;
           }
           if (flake.x < -20) flake.x = width + 20;
           if (flake.x > width + 20) flake.x = -20;
 
           // Draw snowflake with subtle soft glow
           ctx.beginPath();
-          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.arc(flake.x, flake.y, flake.r * (1 - flake.melt), 0, Math.PI * 2);
 
           if (flake.layer === 'front') {
             ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
-            ctx.shadowColor = 'rgba(255, 255, 255, 0.4)';
-            ctx.shadowBlur = 4;
+            ctx.shadowColor = 'rgba(27, 22, 54, 0.35)';
+            ctx.shadowBlur = 3;
           } else {
-            ctx.fillStyle = `rgba(220, 230, 245, ${flake.alpha * 0.8})`;
+            ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
             ctx.shadowBlur = 0;
           }
           ctx.fill();
@@ -197,7 +282,7 @@ export const WeatherCanvas = ({ className }: { className?: string } = {}) => {
 
           // Draw rain streak
           ctx.beginPath();
-          ctx.strokeStyle = `rgba(220, 235, 255, ${drop.alpha})`;
+          ctx.strokeStyle = `rgba(200, 220, 255, ${drop.alpha})`;
           ctx.lineWidth = drop.thickness;
           ctx.moveTo(drop.x, drop.y);
           ctx.lineTo(drop.x - 1.5, drop.y + drop.len);
@@ -219,7 +304,7 @@ export const WeatherCanvas = ({ className }: { className?: string } = {}) => {
 
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(200, 225, 255, ${sp.alpha})`;
+          ctx.fillStyle = `rgba(200, 220, 255, ${sp.alpha})`;
           ctx.fill();
         }
       }
@@ -265,19 +350,31 @@ export const WeatherCanvas = ({ className }: { className?: string } = {}) => {
           const pulseAlpha = mote.alpha + Math.sin(mote.glow) * 0.15;
           ctx.beginPath();
           ctx.arc(mote.x, mote.y, mote.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 245, 210, ${Math.max(0.1, pulseAlpha)})`;
+          ctx.fillStyle = `rgba(255, 250, 240, ${Math.max(0.1, pulseAlpha)})`;
           ctx.fill();
         }
       }
 
+      drawDrift(mx, my, hasMouse, weather === 'snow' || weather === 'default');
+
       animationFrameId = requestAnimationFrame(render);
     };
 
-    animationFrameId = requestAnimationFrame(render);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // A still scene: settled snow, nothing falling
+      if (weather === 'snow' || weather === 'default') {
+        drift.current = drift.current.map((_, i) => driftLimit(i * COLUMN) * 0.8);
+        drawDrift(0, 0, false, true);
+      } else {
+        ctx.clearRect(0, 0, width, height);
+      }
+    } else {
+      animationFrameId = requestAnimationFrame(render);
+    }
 
     return () => {
       window.removeEventListener('resize', setupCanvasSize);
-      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('pointermove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
       cancelAnimationFrame(animationFrameId);
     };

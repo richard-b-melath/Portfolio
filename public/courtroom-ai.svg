@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="768" viewBox="0 0 1376 768" role="img" aria-label="Scales of justice connected to four AI agents: judge, prosecution, defence and witness">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="46%" r="60%">
+      <stop offset="0" stop-color="#4a4a4a"/><stop offset=".55" stop-color="#1c1c1c"/><stop offset="1" stop-color="#0a0a0a"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a8a8a8"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity=".06"/>
+    </pattern>
+  </defs>
+  <rect width="1376" height="768" fill="url(#glow)"/>
+  <rect width="1376" height="768" fill="url(#grid)"/>
+
+  <!-- Shifted down to stay clear of the card label -->
+  <g transform="translate(103 78) scale(.85)">
+  <!-- Courthouse columns -->
+  <g fill="#fff" fill-opacity=".05">
+    <path d="M388 150 688 40l300 110v26H388z"/>
+    <path d="M420 190h56v400h-56zM524 190h56v400h-56zM796 190h56v400h-56zM900 190h56v400h-56z"/>
+    <path d="M372 600h632v26H372zM340 636h696v26H340z"/>
+  </g>
+
+  <!-- Links between agents -->
+  <g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" stroke-dasharray="4 11" stroke-linecap="round">
+    <path d="M688 128 216 330M688 128l472 202M216 330l130 220M1160 330l-130 220M346 550h684"/>
+  </g>
+
+  <!-- Scales of justice -->
+  <g fill="url(#metal)">
+    <circle cx="688" cy="252" r="15"/>
+    <path d="M680 262h16v262h-16z"/>
+    <path d="M622 524h132l22 28H600z"/>
+    <path d="M498 288q95-34 190-14 95 20 190-14v12q-95 36-190 16-95-20-190 12z"/>
+    <path d="M422 432h160q-14 52-80 52t-80-52zM794 404h160q-14 52-80 52t-80-52z"/>
+  </g>
+  <g fill="none" stroke="#e5e5e5" stroke-width="4" stroke-linejoin="round">
+    <path d="M430 432l72-138 72 138M802 404l72-138 72 138"/>
+  </g>
+
+  <!-- Agents -->
+  <g font-family="ui-monospace,Consolas,Menlo,monospace" font-size="24" font-weight="700" letter-spacing="3" text-anchor="middle">
+    <g transform="translate(688 128)">
+      <circle r="56" fill="#fff"/>
+      <g transform="rotate(-40)" fill="#111"><rect x="-24" y="-24" width="48" height="26" rx="4"/><rect x="-5" y="2" width="10" height="38" rx="4"/></g>
+    </g>
+    <g fill="#141414" stroke="#fff" stroke-width="4">
+      <circle cx="216" cy="330" r="54"/><circle cx="1160" cy="330" r="54"/><circle cx="346" cy="550" r="46"/><circle cx="1030" cy="550" r="46"/>
+    </g>
+    <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M194 306h44M194 326h44M194 346h26"/>
+      <path d="M1160 304l22 9v17q0 18-22 28-22-10-22-28v-17z"/>
+      <path d="M320 550q26-32 52 0-26 32-52 0z"/>
+      <path d="M1014 526h22l12 12v36h-34zM1024 552h14M1024 562h14"/>
+    </g>
+    <circle cx="346" cy="550" r="7" fill="#fff"/>
+    <g fill="#fff">
+      <text x="812" y="122" text-anchor="start" dx="-52">JUDGE</text>
+      <text x="216" y="420">PROSECUTION</text><text x="1160" y="420">DEFENCE</text>
+      <text x="346" y="632">WITNESS</text><text x="1030" y="632">CASE FILE</text>
+    </g>
+  </g>
+  </g>
+</svg>

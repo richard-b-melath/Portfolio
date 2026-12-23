@@ -22,18 +22,59 @@ export interface SendResult {
   recipient?: string;
   timestamp?: string;
   error?: string;
+  /** 'invalid' = the visitor can correct it, 'config' = the server is not set up */
+  reason?: 'invalid' | 'config';
 }
+
+const LIMITS = { name: 100, email: 254, subject: 200, message: 5000 };
+const EMAIL_PATTERN = /^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]+$/;
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const asText = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+const asSingleLine = (value: unknown) => asText(value).replace(/\s+/g, ' ');
+
+/** HTTP status for a send result, shared by the Vercel function and the dev server. */
+export const statusForResult = (result: SendResult) =>
+  result.success ? 200 : result.reason === 'invalid' ? 400 : 500;
 
 export async function sendPortfolioEmail(
   payload: EmailPayload,
   config: SmtpConfig
 ): Promise<SendResult> {
-  const { name, email, subject, message } = payload;
+  const name = asSingleLine(payload?.name);
+  const email = asText(payload?.email);
+  const subject = asSingleLine(payload?.subject);
+  const message = asText(payload?.message);
 
   if (!name || !email || !message) {
     return {
       success: false,
+      reason: 'invalid',
       error: 'Missing required fields: name, email, and message are mandatory.',
+    };
+  }
+
+  if (!EMAIL_PATTERN.test(email)) {
+    return { success: false, reason: 'invalid', error: 'Please enter a valid email address.' };
+  }
+
+  if (
+    name.length > LIMITS.name ||
+    email.length > LIMITS.email ||
+    subject.length > LIMITS.subject ||
+    message.length > LIMITS.message
+  ) {
+    return {
+      success: false,
+      reason: 'invalid',
+      error: `Message is too long (maximum ${LIMITS.message} characters).`,
     };
   }
 
@@ -46,10 +87,10 @@ export async function sendPortfolioEmail(
   const to = config.to || user;
 
   if (!pass) {
-    return {
-      success: false,
-      error: 'Google App Password (SMTP_PASS) is not configured in .env. Please generate one at https://myaccount.google.com/apppasswords and add it to .env.',
-    };
+    console.error(
+      'SMTP_PASS is not configured. Generate a Google App Password at https://myaccount.google.com/apppasswords and set it in the environment.'
+    );
+    return { success: false, reason: 'config', error: 'Email service is not configured.' };
   }
 
   const transporter = nodemailer.createTransport({
@@ -64,12 +105,17 @@ export async function sendPortfolioEmail(
 
   const nowIso = new Date().toISOString();
   const formattedDate = new Date().toLocaleString('en-US', {
-    timeZone: 'Asia/Kolkata',
+    timeZone: 'Europe/Berlin',
     dateStyle: 'full',
     timeStyle: 'long',
   });
 
-  const emailSubject = `[Portfolio] ${subject?.trim() || 'New Message'} from ${name.trim()}`;
+  const emailSubject = `[Portfolio] ${subject || 'New Message'} from ${name}`;
+
+  // Everything below comes from a visitor, so escape it before it enters the HTML
+  const safeName = escapeHtml(name);
+  const safeEmail = escapeHtml(email);
+  const mailtoAddress = encodeURIComponent(email);
 
   const htmlContent = `
 <!DOCTYPE html>
@@ -103,19 +149,19 @@ export async function sendPortfolioEmail(
       <table class="meta-table">
         <tr>
           <td class="meta-label">From Name:</td>
-          <td class="meta-val">${name}</td>
+          <td class="meta-val">${safeName}</td>
         </tr>
         <tr>
           <td class="meta-label">Reply Email:</td>
-          <td class="meta-val"><a href="mailto:${email}" style="color: #ffffff; text-decoration: underline;">${email}</a></td>
+          <td class="meta-val"><a href="mailto:${mailtoAddress}" style="color: #ffffff; text-decoration: underline;">${safeEmail}</a></td>
         </tr>
         <tr>
           <td class="meta-label">Subject:</td>
-          <td class="meta-val">${subject?.trim() || 'General Inquiry'}</td>
+          <td class="meta-val">${escapeHtml(subject || 'General Inquiry')}</td>
         </tr>
         <tr>
           <td class="meta-label">Timestamp:</td>
-          <td class="meta-val">${formattedDate} (IST)</td>
+          <td class="meta-val">${formattedDate}</td>
         </tr>
       </table>
 
@@ -123,12 +169,12 @@ export async function sendPortfolioEmail(
         Transmitted Message Content:
       </div>
       <div class="message-box">
-${message.trim()}
+${escapeHtml(message)}
       </div>
 
       <div style="text-align: center; margin-top: 24px;">
-        <a href="mailto:${email}?subject=Re: ${encodeURIComponent(subject || 'Your Portfolio Inquiry')}" class="button">
-          Reply Directly to ${name} &rarr;
+        <a href="mailto:${mailtoAddress}?subject=${encodeURIComponent(`Re: ${subject || 'Your Portfolio Inquiry'}`)}" class="button">
+          Reply Directly to ${safeName} &rarr;
         </a>
       </div>
     </div>
@@ -141,8 +187,8 @@ ${message.trim()}
   `;
 
   const info = await transporter.sendMail({
-    from: `"${name}" <${user}>`,
-    replyTo: `"${name}" <${email}>`,
+    from: { name, address: user },
+    replyTo: { name, address: email },
     to,
     subject: emailSubject,
     text: `New Portfolio Message\n\nFrom: ${name} (${email})\nSubject: ${subject || 'General Inquiry'}\nTime: ${formattedDate}\n\nMessage:\n${message}`,

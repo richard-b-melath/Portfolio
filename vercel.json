@@ -1,4 +1,21 @@
 {
+  "redirects": [
+    {
+      "source": "/Resume/RICHARD_CV_ENG_N.pdf",
+      "destination": "/Resume/Richard_Biju_Melath_Eng.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/Resume/RICHARD_CV_GER_N.pdf",
+      "destination": "/Resume/Richard_Biju_Melath_Ger.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/Richard_B_Melath_Resume.pdf",
+      "destination": "/Resume/Richard_Biju_Melath_Eng.pdf",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

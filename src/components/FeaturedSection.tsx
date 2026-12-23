@@ -57,12 +57,12 @@ const honors = [
   },
   {
     id: 4,
-    title: 'IBM Watsonx AI Hackathon & IEDC Challenge',
-    issuer: 'IBM Kochi & Kerala Startup Mission',
+    title: 'IBM watsonx Challenge: Students – Winning Team',
+    issuer: 'IBM • Team Voxia',
     date: '2024',
-    highlight: 'Shortlisted & Finalist',
-    description: 'Selected and participated in the IBM Watsonx AI Hackathon at IBM Kochi office with the Project Sustainability Analyser, assessing environmental metrics with GenAI.',
-    link: 'https://github.com/richard-b-melath/VOXIA',
+    highlight: 'Challenge Winner',
+    description: 'Team Voxia was named among the winners of the prompt engineering track. Also shortlisted for the IBM watsonx AI hackathon at the IBM Kochi office and for the IEDC Innovation Challenge.',
+    link: '/ibm2.jpg',
   },
 ];
 
@@ -70,7 +70,7 @@ export const FeaturedSection = () => {
   const { t } = useLanguage();
 
   return (
-    <section id="featured" className="py-20 px-4 sm:px-6 relative bg-black font-mono">
+    <section id="featured" className="py-20 px-4 sm:px-6 relative scene">
       <div className="container mx-auto max-w-6xl">
         {/* Section Header */}
         <motion.div
@@ -78,24 +78,20 @@ export const FeaturedSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           viewport={{ once: true }}
-          className="text-center max-w-2xl mx-auto mb-14"
+          className="max-w-2xl mb-14"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/15 text-white text-xs font-medium mb-3">
-            <Terminal size={12} />
-            <span>{t('research.tag')}</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase">
-            {t('research.title1')} <span className="text-neutral-400">{t('research.title2')}</span>
+          <h2 className="text-5xl sm:text-6xl md:text-7xl leading-[0.9] font-display text-ink uppercase">
+            {t('research.title1')} <span>{t('research.title2')}</span>
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-neutral-400 leading-relaxed font-sans">
+          <p className="mt-3 text-sm sm:text-base text-ink-soft leading-relaxed font-sans">
             {t('research.desc')}
           </p>
         </motion.div>
 
         {/* 2 Flagship Publications Cards */}
         <div className="mb-6">
-          <div className="text-[11px] text-neutral-500 uppercase tracking-widest mb-3 flex items-center gap-2">
-            <BookOpen size={13} className="text-white" />
+          <div className="text-xs text-ink-soft uppercase mb-3 flex items-center gap-2">
+            <BookOpen size={13} className="text-ink" />
             <span>{t('research.peer')} ({publications.length})</span>
           </div>
 
@@ -107,40 +103,40 @@ export const FeaturedSection = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: idx * 0.1 }}
                 viewport={{ once: true }}
-                className="glass-card p-6 rounded-2xl border border-white/10 hover:border-white/30 transition-all flex flex-col justify-between tech-bracket relative group"
+                className="panel panel-hover p-6 rounded-2xl flex flex-col justify-between relative group"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-white text-black font-semibold">
+                    <span className="text-xs uppercase px-2 py-0.5 rounded bg-ink text-paper font-semibold">
                       {paper.type}
                     </span>
-                    <span className="text-xs text-neutral-400 flex items-center gap-1">
+                    <span className="text-xs text-ink-soft flex items-center gap-1">
                       <Calendar size={11} /> {paper.year}
                     </span>
                   </div>
 
-                  <h3 className="text-base sm:text-lg font-bold text-white leading-snug group-hover:text-neutral-200 transition-colors">
+                  <h3 className="text-base sm:text-lg font-bold text-ink leading-snug group-hover:text-ink transition-colors">
                     {paper.title}
                   </h3>
 
-                  <p className="text-xs text-neutral-400 mt-2 font-sans font-medium">
+                  <p className="text-xs text-ink-soft mt-2 font-sans font-medium">
                     {paper.venue}
                   </p>
 
-                  <p className="mt-3 text-xs text-neutral-400 leading-relaxed font-sans line-clamp-3">
+                  <p className="mt-3 text-sm text-ink-soft leading-relaxed font-sans line-clamp-3">
                     {paper.summary}
                   </p>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
-                  <span className="text-[11px] text-neutral-500">
+                <div className="mt-5 pt-4 border-t border-ink/15 flex items-center justify-between">
+                  <span className="text-xs text-ink-soft">
                     Publisher: {paper.publisher}
                   </span>
                   <a
                     href={paper.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white hover:text-black text-white text-xs transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ink/[0.06] hover:bg-ink hover:text-paper text-ink text-xs transition-colors"
                   >
                     <span>View Paper</span>
                     <ExternalLink size={12} />
@@ -153,8 +149,8 @@ export const FeaturedSection = () => {
 
         {/* 2 Concise Verified Honors Cards */}
         <div>
-          <div className="text-[11px] text-neutral-500 uppercase tracking-widest mb-3 flex items-center gap-2 mt-8">
-            <Award size={13} className="text-white" />
+          <div className="text-xs text-ink-soft uppercase mb-3 flex items-center gap-2 mt-8">
+            <Award size={13} className="text-ink" />
             <span>Honors & Hackathon Recognitions ({honors.length})</span>
           </div>
 
@@ -166,29 +162,29 @@ export const FeaturedSection = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: idx * 0.1 }}
                 viewport={{ once: true }}
-                className="glass-card p-5 rounded-xl border border-white/10 hover:border-white/30 transition-all flex flex-col justify-between tech-bracket"
+                className="panel panel-hover p-5 rounded-xl flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] text-neutral-400 bg-white/[0.04] border border-white/10 px-2 py-0.5 rounded">
+                    <span className="text-xs text-ink-soft bg-ink/[0.06] border border-ink/15 px-2 py-0.5 rounded">
                       {item.highlight}
                     </span>
-                    <span className="text-xs text-neutral-500">{item.date}</span>
+                    <span className="text-xs text-ink-soft">{item.date}</span>
                   </div>
 
-                  <h4 className="text-sm sm:text-base font-bold text-white mt-1">
+                  <h4 className="text-sm sm:text-base font-bold text-ink mt-1">
                     {item.title}
                   </h4>
-                  <p className="text-xs text-neutral-400 mt-0.5">{item.issuer}</p>
+                  <p className="text-xs text-ink-soft mt-0.5">{item.issuer}</p>
 
-                  <p className="mt-2.5 text-xs text-neutral-400 leading-relaxed font-sans">
+                  <p className="mt-2.5 text-sm text-ink-soft leading-relaxed font-sans">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-neutral-500 flex items-center gap-1">
-                    <CheckCircle2 size={12} className="text-white" />
+                <div className="mt-4 pt-3 border-t border-ink/15 flex items-center justify-between text-xs">
+                  <span className="text-xs text-ink-soft flex items-center gap-1">
+                    <CheckCircle2 size={12} className="text-ink" />
                     Verified Citation
                   </span>
                   {item.link && (
@@ -196,7 +192,7 @@ export const FeaturedSection = () => {
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-white hover:underline text-[11px] flex items-center gap-1"
+                      className="text-ink hover:underline text-xs flex items-center gap-1"
                     >
                       <span>Link</span>
                       <ExternalLink size={10} />

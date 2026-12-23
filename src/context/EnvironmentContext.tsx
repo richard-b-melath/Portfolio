@@ -2,7 +2,11 @@ import React, { createContext, useContext, useState } from 'react';
 
 export type WeatherType = 'snow' | 'rain' | 'sunny' | 'default';
 
+export type EffectType = 'none' | 'snowball' | 'fireworks' | 'blackout' | 'gravity';
+
 interface EnvironmentContextType {
+  effect: EffectType;
+  setEffect: (e: EffectType) => void;
   weather: WeatherType;
   setWeather: (w: WeatherType) => void;
   showSnowman: boolean;
@@ -16,12 +20,15 @@ const EnvironmentContext = createContext<EnvironmentContextType | undefined>(und
 export const EnvironmentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Default to winter snowfall as requested!
   const [weather, setWeather] = useState<WeatherType>('snow');
+  const [effect, setEffect] = useState<EffectType>('none');
   const [showSnowman, setShowSnowman] = useState(false);
   const [showChristmas, setShowChristmas] = useState(false);
 
   return (
     <EnvironmentContext.Provider
       value={{
+        effect,
+        setEffect,
         weather,
         setWeather,
         showSnowman,

@@ -10,13 +10,33 @@ import { ContactSection } from '@/components/ContactSection';
 import { BusinessCardModal } from '@/components/BusinessCardModal';
 import { FuturisticHud } from '@/components/FuturisticHud';
 import { HudTerminalModal } from '@/components/HudTerminalModal';
+import { CyberSnowman } from '@/components/CyberSnowman';
+import { Effects } from '@/components/effects';
 import { WeatherCanvas } from '@/components/WeatherCanvas';
 import { ChristmasDecorations } from '@/components/ChristmasDecorations';
-import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/context/LanguageContext';
 import { CreditCard, ArrowUp, Github, Linkedin, Mail, Twitter, Terminal } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
+
+const socials = [
+  { label: 'GitHub', href: 'https://github.com/richard-b-melath', icon: Github },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/richardbmelath/', icon: Linkedin },
+  { label: 'X (Twitter)', href: 'https://x.com/RicharBMelath', icon: Twitter },
+  { label: 'Email', href: 'mailto:richardbmelath@gmail.com', icon: Mail },
+];
+
+const footerLinks = [
+  { key: 'nav.home', href: '#home' },
+  { key: 'nav.about', href: '#about' },
+  { key: 'nav.research', href: '#featured' },
+  { key: 'nav.projects', href: '#projects' },
+  { key: 'nav.skills', href: '#skills' },
+  { key: 'nav.experience', href: '#resume' },
+  { key: 'nav.contact', href: '#contact' },
+];
 
 const Index = () => {
+  const { t, language } = useLanguage();
   const [isBusinessCardOpen, setIsBusinessCardOpen] = useState(false);
   const [isTerminalOpen, setIsTerminalOpen] = useState(false);
   const [showFloatingActions, setShowFloatingActions] = useState(false);
@@ -33,6 +53,10 @@ const Index = () => {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === '`' || e.key === '~') {
+        // Let people type these characters in form fields; the terminal's own input still toggles
+        const target = e.target as HTMLElement;
+        const isTextField = target.matches?.('input, textarea, [contenteditable="true"]');
+        if (isTextField && !target.closest('[data-terminal]')) return;
         e.preventDefault();
         setIsTerminalOpen((prev) => !prev);
       }
@@ -59,18 +83,19 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white selection:bg-white selection:text-black relative overflow-x-hidden">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen bg-paper text-ink relative overflow-x-hidden">
       {/* Global Atmospheric Weather Canvas (Winter Snowfall / Cyber Rain / Radiant Sunny) */}
       <WeatherCanvas />
+      <CyberSnowman />
 
       {/* Festive Holiday Christmas Decorations (LED Garland & Telemetry) */}
       <ChristmasDecorations />
 
-      {/* Global Futuristic HUD Overlay (Mouse Telemetry, Top Laser Progress, Ambient Aura) */}
-      <FuturisticHud
-        onOpenTerminal={() => setIsTerminalOpen(true)}
-        scrollProgress={scrollProgress}
-      />
+      {/* Snowball fight, fireworks, blackout and gravity, started from the terminal */}
+      <Effects />
+
+      <FuturisticHud scrollProgress={scrollProgress} />
 
       {/* Top Floating Glass Navigation */}
       <Navigation
@@ -80,7 +105,7 @@ const Index = () => {
 
       {/* Main Sections Content */}
       <main className="relative z-10">
-        <HeroSection onOpenTerminal={() => setIsTerminalOpen(true)} />
+        <HeroSection />
         <AboutSection />
         <FeaturedSection />
         <ProjectsSection />
@@ -101,7 +126,7 @@ const Index = () => {
             {/* Terminal Quick Button */}
             <button
               onClick={() => setIsTerminalOpen(true)}
-              className="w-11 h-11 rounded-xl bg-neutral-900 border border-white/20 hover:border-white text-white flex items-center justify-center transition-all hover:scale-105 shadow-xl cursor-pointer"
+              className="w-11 h-11 rounded-xl bg-paper text-ink border border-ink/20 flex items-center justify-center press relative"
               title="Interactive Terminal [~]"
             >
               <Terminal size={16} />
@@ -110,7 +135,7 @@ const Index = () => {
             {/* Business Card Button */}
             <button
               onClick={() => setIsBusinessCardOpen(true)}
-              className="w-11 h-11 rounded-xl bg-white text-black font-semibold flex items-center justify-center transition-all hover:scale-105 shadow-[0_0_20px_rgba(255,255,255,0.3)] cursor-pointer"
+              className="w-11 h-11 rounded-xl bg-paper text-ink border border-ink/20 flex items-center justify-center press relative"
               title="Digital Business Card"
             >
               <CreditCard size={16} />
@@ -119,30 +144,9 @@ const Index = () => {
             {/* Scroll to Top with Circular Progress */}
             <button
               onClick={scrollToTop}
-              className="relative w-11 h-11 rounded-xl bg-neutral-950 border border-white/15 flex items-center justify-center text-white hover:text-white transition-all hover:scale-105 shadow-lg cursor-pointer"
+              className="relative w-11 h-11 rounded-xl bg-paper text-ink border border-ink/20 flex items-center justify-center press relative"
               title="Scroll to Top"
             >
-              <svg className="absolute inset-0 w-full h-full -rotate-90 p-1 pointer-events-none">
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="14"
-                  className="stroke-white/10"
-                  strokeWidth="2"
-                  fill="none"
-                />
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="14"
-                  className="stroke-white transition-all duration-150"
-                  strokeWidth="2"
-                  strokeDasharray="88"
-                  strokeDashoffset={88 - (scrollProgress * 88) / 100}
-                  strokeLinecap="round"
-                  fill="none"
-                />
-              </svg>
               <ArrowUp size={14} />
             </button>
           </motion.div>
@@ -162,108 +166,50 @@ const Index = () => {
         onClose={() => setIsBusinessCardOpen(false)}
       />
 
-      {/* Minimalist Futuristic Monochrome Footer */}
-      <footer className="py-16 px-4 sm:px-6 border-t border-white/10 bg-black mt-16 relative z-10 font-mono">
-        <div className="container mx-auto max-w-6xl">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start mb-12">
-            {/* Brand column */}
-            <div className="md:col-span-5 space-y-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-bold text-xs tracking-wider">
-                  RM
-                </div>
-                <span className="font-bold text-base tracking-tight text-white uppercase">
-                  Richard B Melath
-                </span>
-              </div>
-              <p className="text-xs text-neutral-400 leading-relaxed max-w-sm font-sans">
-                AI & Software Developer specializing in production healthcare intelligence, large language model architectures, and scalable cloud backends.
-              </p>
-              <div className="pt-2 text-[11px] text-neutral-500">
-                SYSTEM: VERIFIED // ARCHITECTURE 2026
-              </div>
-            </div>
-
-            {/* Quick sitemap */}
-            <div className="md:col-span-4">
-              <h4 className="text-[10px] uppercase text-neutral-400 tracking-widest mb-3">
-                System Sitemap
-              </h4>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <a href="#home" className="text-neutral-400 hover:text-white transition-colors">00 // Home</a>
-                <a href="#about" className="text-neutral-400 hover:text-white transition-colors">01 // Dossier</a>
-                <a href="#featured" className="text-neutral-400 hover:text-white transition-colors">02 // Milestones</a>
-                <a href="#projects" className="text-neutral-400 hover:text-white transition-colors">03 // Systems</a>
-                <a href="#skills" className="text-neutral-400 hover:text-white transition-colors">04 // Matrix</a>
-                <a href="#resume" className="text-neutral-400 hover:text-white transition-colors">05 // Roadmap</a>
-                <a href="#contact" className="text-neutral-400 hover:text-white transition-colors">06 // Connect</a>
-                <button
-                  onClick={() => setIsTerminalOpen(true)}
-                  className="text-left text-white underline hover:text-neutral-300 transition-colors"
-                >
-                  CLI Terminal
-                </button>
-              </div>
-            </div>
-
-            {/* Social channels */}
-            <div className="md:col-span-3 space-y-3">
-              <h4 className="text-[10px] uppercase text-neutral-400 tracking-widest mb-3">
-                Transmission Links
-              </h4>
-              <div className="flex items-center gap-2">
+      {/* Footer */}
+      <footer className="px-4 sm:px-6 pt-14 pb-24 md:pb-20 bg-paper text-ink border-t border-ink/15 relative z-10">
+        <div className="mx-auto max-w-6xl grid gap-10 md:grid-cols-[1.4fr_1fr] items-end">
+          <div>
+            <p className="font-display text-5xl sm:text-6xl leading-none">Richard B Melath</p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft max-w-sm">
+              AI & Software Developer specializing in multi-agent systems, large language model architectures, and scalable cloud backends.
+            </p>
+            <div className="mt-5 flex items-center gap-2">
+              {socials.map(({ label, href, icon: Icon }) => (
                 <a
-                  href="https://github.com/richard-b-melath"
-                  target="_blank"
+                  key={label}
+                  href={href}
+                  target={href.startsWith('mailto:') ? undefined : '_blank'}
                   rel="noopener noreferrer"
-                  className="p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white hover:text-black text-neutral-300 transition-colors"
-                  title="GitHub"
+                  aria-label={label}
+                  title={label}
+                  className="w-11 h-11 rounded-lg bg-raised text-ink hover:bg-role text-white flex items-center justify-center press"
                 >
-                  <Github size={15} />
+                  <Icon size={18} />
                 </a>
-                <a
-                  href="https://www.linkedin.com/in/richardbmelath/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white hover:text-black text-neutral-300 transition-colors"
-                  title="LinkedIn"
-                >
-                  <Linkedin size={15} />
-                </a>
-                <a
-                  href="https://x.com/RicharBMelath"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white hover:text-black text-neutral-300 transition-colors"
-                  title="X (Twitter)"
-                >
-                  <Twitter size={15} />
-                </a>
-                <a
-                  href="mailto:richardbmelath@gmail.com"
-                  className="p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white hover:text-black text-neutral-300 transition-colors"
-                  title="Email"
-                >
-                  <Mail size={15} />
-                </a>
-              </div>
-              <p className="text-[11px] text-neutral-500">
-                Ernakulam / Angamaly, Kerala, India
-              </p>
+              ))}
             </div>
+            <p className="mt-4 text-sm text-ink-soft">{language === 'de' ? 'Trier, Deutschland' : 'Trier, Germany'}</p>
           </div>
 
-          <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-neutral-500">
-            <p>
-              © {new Date().getFullYear()} Richard Biju Melath. Engineered in React, TypeScript & Tailwind.
-            </p>
-            <p className="flex items-center gap-1.5 text-neutral-400">
-              <span>MINIMALIST FUTURISTIC MONOCHROME // v2.5.0</span>
-            </p>
-          </div>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 text-sm font-semibold">
+            {footerLinks.map(({ key, href }) => (
+              <a key={key} href={href} className="py-2 hover:text-role-bright underline-offset-4 hover:underline">
+                {t(key)}
+              </a>
+            ))}
+            <button onClick={() => setIsTerminalOpen(true)} className="py-2 text-left hover:text-role-bright underline-offset-4 hover:underline">
+              Terminal
+            </button>
+          </nav>
+
+          <p className="md:col-span-2 pt-6 border-t border-ink/15 text-sm text-ink-soft">
+            © {new Date().getFullYear()} Richard Biju Melath. Built with React, TypeScript and Tailwind.
+          </p>
         </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 };
 

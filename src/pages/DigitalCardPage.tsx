@@ -29,8 +29,8 @@ export const DigitalCardPage = () => {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
   const primaryEmail = 'richardbmelath@gmail.com';
-  const primaryPhone = '+919544211720';
-  const whatsappUrl = 'https://wa.me/919544211720';
+  const primaryPhone = '+4915510975729';
+  const whatsappUrl = 'https://wa.me/4915510975729';
   const portfolioUrl = 'https://richardbmelath.vercel.app/';
   const linkedinUrl = 'https://www.linkedin.com/in/richardbmelath/';
   const githubUrl = 'https://github.com/richard-b-melath';
@@ -68,7 +68,7 @@ EMAIL;TYPE=INTERNET,PREF:${primaryEmail}
 URL;TYPE=WORK:${portfolioUrl}
 URL;TYPE=LINKEDIN:${linkedinUrl}
 URL;TYPE=GITHUB:${githubUrl}
-ADR;TYPE=HOME:;;Ernakulam;Kerala;;India
+ADR;TYPE=HOME:;;;Trier;;;Germany
 NOTE:Agentic AI Specialist & Software Engineer. M.Sc. Data Science @ Universität Trier.
 END:VCARD`;
 
@@ -163,7 +163,7 @@ END:VCARD`;
     <div class="badge">OFFICIAL DIGITAL VISITING CARD</div>
     <h1>Richard Biju Melath</h1>
     <div class="role">Agentic AI Specialist & Software Developer</div>
-    <div class="org">M.Sc. Data Science @ Universität Trier • DoctorAssist.ai</div>
+    <div class="org">M.Sc. Data Science @ Universität Trier</div>
 
     <div class="links">
       <a href="mailto:${primaryEmail}" class="link-item">
@@ -232,12 +232,12 @@ END:VCARD`;
   };
 
   return (
-    <div className="min-h-screen bg-black text-white font-mono flex flex-col justify-between p-4 sm:p-6 bg-grid-pattern relative overflow-x-hidden selection:bg-white selection:text-black">
+    <div className="min-h-screen scene text-ink flex flex-col justify-between p-4 sm:p-6 relative overflow-x-hidden">
       {/* Top Header Navigation */}
       <header className="max-w-xl w-full mx-auto flex items-center justify-between py-4">
         <a
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-ink transition-colors"
         >
           <ArrowLeft size={14} />
           <span>{language === 'de' ? 'Zurück zum Portfolio' : 'Back to Portfolio'}</span>
@@ -246,12 +246,12 @@ END:VCARD`;
         {/* Language Switcher Button */}
         <button
           onClick={toggleLanguage}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/15 bg-white/[0.04] hover:bg-white/10 text-xs text-white transition-all cursor-pointer"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-ink/25 bg-ink/[0.06] hover:bg-ink/10 text-xs text-ink transition-all cursor-pointer"
           title="Switch Language / Sprache wechseln"
         >
-          <span className={language === 'en' ? 'font-bold text-white' : 'text-neutral-500'}>EN</span>
-          <span className="text-neutral-600">/</span>
-          <span className={language === 'de' ? 'font-bold text-white' : 'text-neutral-500'}>DE</span>
+          <span className={language === 'en' ? 'font-bold text-ink' : 'text-ink-soft'}>EN</span>
+          <span className="text-ink-soft">/</span>
+          <span className={language === 'de' ? 'font-bold text-ink' : 'text-ink-soft'}>DE</span>
         </button>
       </header>
 
@@ -270,37 +270,37 @@ END:VCARD`;
               rotateY: tilt.y,
             }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className="relative rounded-2xl bg-black border border-white/20 p-6 sm:p-8 shadow-[0_0_60px_rgba(255,255,255,0.08)] overflow-hidden tech-bracket"
+            className="relative rounded-2xl panel p-6 sm:p-8 overflow-hidden"
             style={{ transformStyle: 'preserve-3d' }}
           >
             {/* Subtle silver specular sheen */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-white/[0.04] via-transparent to-white/[0.02] pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-tr from-ink/[0.04] via-transparent to-ink/[0.02] pointer-events-none" />
 
             {/* Card Top: Chip, NFC and Live Beacon */}
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-7 rounded bg-neutral-800 border border-white/30 p-0.5 flex items-center justify-center">
-                  <div className="w-full h-full rounded border border-white/20 grid grid-cols-2 grid-rows-2 gap-0.5 p-0.5 bg-neutral-900" />
+                <div className="w-10 h-7 rounded bg-raised border border-ink/25 p-0.5 flex items-center justify-center">
+                  <div className="w-full h-full rounded border border-ink/25 grid grid-cols-2 grid-rows-2 gap-0.5 p-0.5 bg-paper" />
                 </div>
-                <Wifi size={16} className="rotate-90 text-neutral-500" />
+                <Wifi size={16} className="rotate-90 text-ink-soft" />
               </div>
 
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] tracking-widest uppercase text-white font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ink/[0.06] border border-ink/25 text-xs uppercase text-ink font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-ink animate-pulse" />
                 <span>OFFICIAL DIGITAL CARD</span>
               </div>
             </div>
 
             {/* Title & Organization */}
             <div className="mb-6">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
                 Richard Biju Melath
               </h1>
-              <p className="text-xs sm:text-sm text-neutral-300 font-semibold mt-1">
+              <p className="text-xs sm:text-sm text-ink font-semibold mt-1">
                 Agentic AI Specialist & Software Developer
               </p>
-              <p className="text-[11px] text-neutral-500 mt-0.5">
-                M.Sc. Data Science @ Universität Trier • DoctorAssist.ai
+              <p className="text-xs text-ink-soft mt-0.5">
+                M.Sc. Data Science @ Universität Trier
               </p>
             </div>
 
@@ -309,24 +309,24 @@ END:VCARD`;
               {/* Email Link */}
               <a
                 href={`mailto:${primaryEmail}`}
-                className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10 hover:border-white hover:bg-white hover:text-black text-neutral-200 transition-all flex items-center gap-2.5 group"
+                className="p-2.5 rounded-lg bg-ink/[0.06] border border-ink/25 hover:border-ink hover:bg-ink hover:text-paper text-ink transition-all flex items-center gap-2.5 group"
               >
-                <Mail size={14} className="shrink-0 text-neutral-400 group-hover:text-black" />
+                <Mail size={14} className="shrink-0 text-ink-soft group-hover:text-paper" />
                 <div className="min-w-0">
-                  <div className="text-[9px] uppercase text-neutral-500 group-hover:text-neutral-700">Email</div>
-                  <div className="truncate font-semibold text-[11px]">{primaryEmail}</div>
+                  <div className="text-xs uppercase text-ink-soft group-hover:text-paper/80">Email</div>
+                  <div className="truncate font-semibold text-xs">{primaryEmail}</div>
                 </div>
               </a>
 
               {/* Phone Link */}
               <a
                 href={`tel:${primaryPhone}`}
-                className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10 hover:border-white hover:bg-white hover:text-black text-neutral-200 transition-all flex items-center gap-2.5 group"
+                className="p-2.5 rounded-lg bg-ink/[0.06] border border-ink/25 hover:border-ink hover:bg-ink hover:text-paper text-ink transition-all flex items-center gap-2.5 group"
               >
-                <Phone size={14} className="shrink-0 text-neutral-400 group-hover:text-black" />
+                <Phone size={14} className="shrink-0 text-ink-soft group-hover:text-paper" />
                 <div className="min-w-0">
-                  <div className="text-[9px] uppercase text-neutral-500 group-hover:text-neutral-700">Phone</div>
-                  <div className="truncate font-semibold text-[11px]">+91 9544211720</div>
+                  <div className="text-xs uppercase text-ink-soft group-hover:text-paper/80">Phone</div>
+                  <div className="truncate font-semibold text-xs">+49 155 10975729</div>
                 </div>
               </a>
 
@@ -335,12 +335,12 @@ END:VCARD`;
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10 hover:border-white hover:bg-white hover:text-black text-neutral-200 transition-all flex items-center gap-2.5 group"
+                className="p-2.5 rounded-lg bg-ink/[0.06] border border-ink/25 hover:border-ink hover:bg-ink hover:text-paper text-ink transition-all flex items-center gap-2.5 group"
               >
-                <MessageCircle size={14} className="shrink-0 text-neutral-400 group-hover:text-black" />
+                <MessageCircle size={14} className="shrink-0 text-ink-soft group-hover:text-paper" />
                 <div className="min-w-0">
-                  <div className="text-[9px] uppercase text-neutral-500 group-hover:text-neutral-700">WhatsApp</div>
-                  <div className="truncate font-semibold text-[11px]">Chat on WhatsApp</div>
+                  <div className="text-xs uppercase text-ink-soft group-hover:text-paper/80">WhatsApp</div>
+                  <div className="truncate font-semibold text-xs">Chat on WhatsApp</div>
                 </div>
               </a>
 
@@ -349,12 +349,12 @@ END:VCARD`;
                 href={portfolioUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10 hover:border-white hover:bg-white hover:text-black text-neutral-200 transition-all flex items-center gap-2.5 group"
+                className="p-2.5 rounded-lg bg-ink/[0.06] border border-ink/25 hover:border-ink hover:bg-ink hover:text-paper text-ink transition-all flex items-center gap-2.5 group"
               >
-                <Globe size={14} className="shrink-0 text-neutral-400 group-hover:text-black" />
+                <Globe size={14} className="shrink-0 text-ink-soft group-hover:text-paper" />
                 <div className="min-w-0">
-                  <div className="text-[9px] uppercase text-neutral-500 group-hover:text-neutral-700">Portfolio</div>
-                  <div className="truncate font-semibold text-[11px]">richardbmelath.vercel.app</div>
+                  <div className="text-xs uppercase text-ink-soft group-hover:text-paper/80">Portfolio</div>
+                  <div className="truncate font-semibold text-xs">richardbmelath.vercel.app</div>
                 </div>
               </a>
 
@@ -363,12 +363,12 @@ END:VCARD`;
                 href={linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10 hover:border-white hover:bg-white hover:text-black text-neutral-200 transition-all flex items-center gap-2.5 group"
+                className="p-2.5 rounded-lg bg-ink/[0.06] border border-ink/25 hover:border-ink hover:bg-ink hover:text-paper text-ink transition-all flex items-center gap-2.5 group"
               >
-                <Linkedin size={14} className="shrink-0 text-neutral-400 group-hover:text-black" />
+                <Linkedin size={14} className="shrink-0 text-ink-soft group-hover:text-paper" />
                 <div className="min-w-0">
-                  <div className="text-[9px] uppercase text-neutral-500 group-hover:text-neutral-700">LinkedIn</div>
-                  <div className="truncate font-semibold text-[11px]">in/richardbmelath</div>
+                  <div className="text-xs uppercase text-ink-soft group-hover:text-paper/80">LinkedIn</div>
+                  <div className="truncate font-semibold text-xs">in/richardbmelath</div>
                 </div>
               </a>
 
@@ -377,27 +377,27 @@ END:VCARD`;
                 href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10 hover:border-white hover:bg-white hover:text-black text-neutral-200 transition-all flex items-center gap-2.5 group"
+                className="p-2.5 rounded-lg bg-ink/[0.06] border border-ink/25 hover:border-ink hover:bg-ink hover:text-paper text-ink transition-all flex items-center gap-2.5 group"
               >
-                <Github size={14} className="shrink-0 text-neutral-400 group-hover:text-black" />
+                <Github size={14} className="shrink-0 text-ink-soft group-hover:text-paper" />
                 <div className="min-w-0">
-                  <div className="text-[9px] uppercase text-neutral-500 group-hover:text-neutral-700">GitHub</div>
-                  <div className="truncate font-semibold text-[11px]">richard-b-melath</div>
+                  <div className="text-xs uppercase text-ink-soft group-hover:text-paper/80">GitHub</div>
+                  <div className="truncate font-semibold text-xs">richard-b-melath</div>
                 </div>
               </a>
             </div>
 
             {/* QR Code Section: Encodes this actual domain card URL */}
-            <div className="p-4 rounded-xl bg-neutral-950 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+            <div className="p-4 rounded-xl bg-raised border border-ink/25 flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
               <div className="text-left space-y-1">
-                <div className="text-xs font-bold text-white uppercase flex items-center gap-1.5">
+                <div className="text-xs font-bold text-ink uppercase flex items-center gap-1.5">
                   <Sparkles size={12} />
                   <span>Scan to Open & Save Card</span>
                 </div>
-                <p className="text-[11px] text-neutral-400 font-sans max-w-xs">
+                <p className="text-xs text-ink-soft font-sans max-w-xs">
                   Scan with your smartphone camera to immediately access this card on the domain with live clickable links.
                 </p>
-                <div className="text-[10px] text-neutral-500 underline pt-1">
+                <div className="text-xs text-ink-soft underline pt-1">
                   {cardUrl}
                 </div>
               </div>
@@ -415,12 +415,12 @@ END:VCARD`;
             </div>
 
             {/* Action Buttons: Save vCard, Download HTML Card, Share */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-4 border-t border-white/10">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-4 border-t border-ink/25">
               <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 {/* Save to contacts (.vcf) */}
                 <button
                   onClick={downloadVCard}
-                  className="flex-1 sm:flex-none h-9 px-4 rounded-lg bg-white text-black font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-neutral-200 transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none h-9 px-4 rounded-lg bg-ink text-paper font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-role-bright transition-colors cursor-pointer"
                 >
                   <Download size={13} />
                   <span>{language === 'de' ? 'vCard Speichern' : 'Save Contact (.vcf)'}</span>
@@ -429,7 +429,7 @@ END:VCARD`;
                 {/* Download Standalone HTML Card */}
                 <button
                   onClick={downloadHtmlCard}
-                  className="flex-1 sm:flex-none h-9 px-3.5 rounded-lg border border-white/20 bg-white/5 hover:bg-white/15 text-white text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none h-9 px-3.5 rounded-lg border border-ink/25 bg-ink/[0.06] hover:bg-ink/15 text-ink text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   title="Download offline card with active links"
                 >
                   <FileCode size={13} />
@@ -440,7 +440,7 @@ END:VCARD`;
               <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                 <button
                   onClick={copyDetails}
-                  className="h-9 px-3 rounded-lg border border-white/15 hover:bg-white/10 text-white text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-9 px-3 rounded-lg border border-ink/25 hover:bg-ink/10 text-ink text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   {copied ? <Check size={13} /> : <Copy size={13} />}
                   <span>{copied ? t('card.btn.copied') : t('card.btn.copy')}</span>
@@ -448,7 +448,7 @@ END:VCARD`;
 
                 <button
                   onClick={handleShare}
-                  className="h-9 px-3 rounded-lg border border-white/15 hover:bg-white/10 text-white text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-9 px-3 rounded-lg border border-ink/25 hover:bg-ink/10 text-ink text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Share2 size={13} />
                   <span>{t('card.btn.share')}</span>
@@ -460,8 +460,8 @@ END:VCARD`;
       </main>
 
       {/* Footer */}
-      <footer className="max-w-xl w-full mx-auto text-center py-4 border-t border-white/10 text-[11px] text-neutral-500">
-        Richard Biju Melath • <a href="/" className="text-white hover:underline">richardbmelath.vercel.app</a>
+      <footer className="max-w-xl w-full mx-auto text-center py-4 border-t border-ink/25 text-xs text-ink-soft">
+        Richard Biju Melath • <a href="/" className="text-ink hover:underline">richardbmelath.vercel.app</a>
       </footer>
     </div>
   );

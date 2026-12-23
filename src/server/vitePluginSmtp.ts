@@ -1,20 +1,11 @@
 import type { Plugin } from 'vite';
-import { sendPortfolioEmail } from './smtpService';
+import { sendPortfolioEmail, statusForResult } from './smtpService';
 
 export function vitePluginSmtp(env: Record<string, string>): Plugin {
   return {
     name: 'vite-plugin-smtp',
     configureServer(server) {
       server.middlewares.use('/api/send-email', async (req, res) => {
-        if (req.method === 'OPTIONS') {
-          res.statusCode = 200;
-          res.setHeader('Access-Control-Allow-Origin', '*');
-          res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-          res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-          res.end();
-          return;
-        }
-
         if (req.method !== 'POST') {
           res.statusCode = 405;
           res.setHeader('Content-Type', 'application/json');
@@ -40,16 +31,14 @@ export function vitePluginSmtp(env: Record<string, string>): Plugin {
               to: process.env.SMTP_TO || env.SMTP_TO,
             });
 
-            res.statusCode = result.success ? 200 : 400;
+            res.statusCode = statusForResult(result);
             res.setHeader('Content-Type', 'application/json');
-            res.setHeader('Access-Control-Allow-Origin', '*');
             res.end(JSON.stringify(result));
-          } catch (err: any) {
+          } catch (err) {
             console.error('Vite dev server SMTP error:', err);
             res.statusCode = 500;
             res.setHeader('Content-Type', 'application/json');
-            res.setHeader('Access-Control-Allow-Origin', '*');
-            res.end(JSON.stringify({ success: false, error: err?.message || 'Server error while sending email.' }));
+            res.end(JSON.stringify({ success: false, error: 'Server error while sending email.' }));
           }
         });
       });

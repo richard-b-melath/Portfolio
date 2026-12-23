@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
 	darkMode: ["class"],
@@ -18,7 +19,22 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+				display: ['"Big Shoulders Display"', '"Plus Jakarta Sans"', 'sans-serif'],
+				mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+			},
 			colors: {
+				ink: {
+					DEFAULT: 'rgb(var(--ink) / <alpha-value>)',
+					soft: 'rgb(var(--ink-soft) / <alpha-value>)'
+				},
+				paper: 'rgb(var(--paper) / <alpha-value>)',
+				raised: 'rgb(var(--raised) / <alpha-value>)',
+				role: {
+					DEFAULT: 'rgb(var(--role) / <alpha-value>)',
+					bright: 'rgb(var(--role-bright) / <alpha-value>)'
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
@@ -64,22 +80,6 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// Portfolio specific colors
-				'neon-cyan': 'hsl(var(--neon-cyan))',
-				'vivid-purple': 'hsl(var(--vivid-purple))',
-				'rich-black': 'hsl(var(--rich-black))',
-				'cool-gray': 'hsl(var(--cool-gray))'
-			},
-			backgroundImage: {
-				'gradient-primary': 'var(--gradient-primary)',
-				'gradient-secondary': 'var(--gradient-secondary)',
-				'gradient-space': 'var(--gradient-space)',
-				'gradient-glow': 'var(--gradient-glow)'
-			},
-			boxShadow: {
-				'neon': 'var(--shadow-neon)',
-				'purple': 'var(--shadow-purple)',
-				'elevation': 'var(--shadow-elevation)'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
@@ -135,5 +135,5 @@ export default {
 			}
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [tailwindcssAnimate],
 } satisfies Config;

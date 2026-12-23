@@ -1,22 +1,64 @@
-import { sendPortfolioEmail } from '../src/server/smtpService';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+// The .js extension is required: Vercel runs this as a native ES module
+import { sendPortfolioEmail, statusForResult } from '../src/server/smtpService.js';
 
-export default async function handler(req: any, res: any) {
-  // Set CORS headers
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-  );
+type ApiRequest = IncomingMessage & { body?: unknown };
+type ApiResponse = ServerResponse & {
+  status: (code: number) => ApiResponse;
+  json: (body: unknown) => void;
+};
 
-  if (req.method === 'OPTIONS') {
-    res.status(200).end();
+const RATE_LIMIT = 5;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+
+// Best effort: each serverless instance keeps its own counts
+const recentRequests = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  for (const [key, times] of recentRequests) {
+    if (now - times[times.length - 1] > RATE_WINDOW_MS) recentRequests.delete(key);
+  }
+
+  const times = (recentRequests.get(ip) || []).filter((time) => now - time < RATE_WINDOW_MS);
+  if (times.length >= RATE_LIMIT) return true;
+
+  recentRequests.set(ip, [...times, now]);
+  return false;
+}
+
+function clientIp(req: ApiRequest): string {
+  const header = req.headers['x-real-ip'] || req.headers['x-forwarded-for'];
+  const value = Array.isArray(header) ? header[0] : header;
+  return value?.split(',')[0].trim() || req.socket?.remoteAddress || 'unknown';
+}
+
+function isCrossSite(req: ApiRequest): boolean {
+  const { origin, host } = req.headers;
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== host;
+  } catch {
+    return true;
+  }
+}
+
+export default async function handler(req: ApiRequest, res: ApiResponse) {
+  if (req.method !== 'POST') {
+    res.status(405).json({ success: false, error: 'Method Not Allowed. Use POST.' });
     return;
   }
 
-  if (req.method !== 'POST') {
-    res.status(405).json({ success: false, error: 'Method Not Allowed. Use POST.' });
+  if (isCrossSite(req)) {
+    res.status(403).json({ success: false, error: 'Requests from other sites are not allowed.' });
+    return;
+  }
+
+  if (isRateLimited(clientIp(req))) {
+    res.status(429).json({
+      success: false,
+      error: 'Too many messages sent. Please try again in a few minutes.',
+    });
     return;
   }
 
@@ -32,17 +74,9 @@ export default async function handler(req: any, res: any) {
       to: process.env.SMTP_TO,
     });
 
-    if (!result.success) {
-      res.status(400).json(result);
-      return;
-    }
-
-    res.status(200).json(result);
-  } catch (error: any) {
+    res.status(statusForResult(result)).json(result);
+  } catch (error) {
     console.error('Serverless send-email error:', error);
-    res.status(500).json({
-      success: false,
-      error: error?.message || 'Internal server error while transmitting email.',
-    });
+    res.status(500).json({ success: false, error: 'Server error while sending email.' });
   }
 }

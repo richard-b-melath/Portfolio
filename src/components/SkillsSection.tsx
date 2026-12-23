@@ -9,13 +9,14 @@ import {
   Cpu, 
   Terminal, 
   Search,
-  CheckCircle2
+  CheckCircle2,
+  type LucideIcon
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
 interface SkillCategory {
   title: string;
-  icon: any;
+  icon: LucideIcon;
   skills: string[];
 }
 
@@ -86,35 +87,31 @@ export const SkillsSection = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   return (
-    <section id="skills" className="py-20 px-4 sm:px-6 relative bg-black font-mono">
-      <div className="container mx-auto max-w-6xl">
+    <section id="skills" className="py-20 px-4 sm:px-6 relative scene">
+      <div className="container mx-auto max-w-6xl relative">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           viewport={{ once: true }}
-          className="text-center max-w-2xl mx-auto mb-12"
+          className="max-w-2xl mb-12"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/15 text-white text-xs font-medium mb-3">
-            <Cpu size={12} />
-            <span>{t('skills.tag')}</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase">
-            {t('skills.title1')} <span className="text-neutral-400">{t('skills.title2')}</span>
+          <h2 className="text-5xl sm:text-6xl md:text-7xl leading-[0.9] font-display text-ink uppercase">
+            {t('skills.title1')} <span>{t('skills.title2')}</span>
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-neutral-400 leading-relaxed font-sans">
+          <p className="mt-3 text-sm sm:text-base text-ink-soft leading-relaxed font-sans">
             {t('skills.desc')}
           </p>
 
           {/* Quick Search */}
-          <div className="mt-6 max-w-sm mx-auto relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 w-3.5 h-3.5" />
+          <div className="mt-6 max-w-sm relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft w-3.5 h-3.5" />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('skills.search')}
-              className="w-full bg-neutral-950 border border-white/15 focus:border-white rounded-lg pl-9 pr-3 py-1.5 text-xs text-white placeholder-neutral-600 focus:outline-none transition-colors"
+              className="w-full bg-raised border border-ink/35 focus:border-ink rounded-lg pl-9 pr-3 py-1.5 text-xs text-ink placeholder-ink-soft transition-colors"
             />
           </div>
         </motion.div>
@@ -136,13 +133,13 @@ export const SkillsSection = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: idx * 0.08 }}
                 viewport={{ once: true }}
-                className="glass-card p-5 sm:p-6 rounded-xl border border-white/10 hover:border-white/30 transition-all tech-bracket"
+                className="panel panel-hover p-5 sm:p-6 rounded-xl"
               >
-                <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-white/10">
-                  <div className="w-7 h-7 rounded-md bg-white/[0.06] border border-white/10 flex items-center justify-center text-white">
+                <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-ink/15">
+                  <div className="w-7 h-7 rounded-md bg-ink/[0.06] border border-ink/15 flex items-center justify-center text-ink">
                     <Icon size={14} />
                   </div>
-                  <h3 className="text-xs sm:text-sm font-bold text-white">
+                  <h3 className="text-xs sm:text-sm font-bold text-ink">
                     {category.title}
                   </h3>
                 </div>
@@ -151,7 +148,7 @@ export const SkillsSection = () => {
                   {filteredSkills.map((skill) => (
                     <span
                       key={skill}
-                      className="px-2.5 py-1 text-xs rounded-md bg-white/[0.03] border border-white/10 text-neutral-300 hover:text-white hover:border-white/30 transition-colors"
+                      className="px-2.5 py-1 text-xs rounded-md bg-ink/[0.06] border border-ink/15 text-ink hover:text-ink hover:border-ink/30 transition-colors"
                     >
                       {skill}
                     </span>
@@ -168,9 +165,9 @@ export const SkillsSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.2 }}
           viewport={{ once: true }}
-          className="glass-card p-5 rounded-xl border border-white/10"
+          className="panel p-5 rounded-xl"
         >
-          <div className="flex items-center gap-2 mb-4 text-xs font-bold text-white">
+          <div className="flex items-center gap-2 mb-4 text-xs font-bold text-ink">
             <Globe size={14} />
             <span>Language Proficiencies</span>
           </div>
@@ -179,11 +176,11 @@ export const SkillsSection = () => {
             {languages.map((lang) => (
               <div
                 key={lang.name}
-                className="p-3 rounded-lg bg-white/[0.02] border border-white/5"
+                className="p-3 rounded-lg bg-ink/[0.06] border border-ink/15"
               >
-                <div className="text-xs font-bold text-white">{lang.name}</div>
-                <div className="text-[11px] text-neutral-300 mt-0.5">{lang.level}</div>
-                <div className="text-[10px] text-neutral-500 mt-0.5 font-sans">{lang.note}</div>
+                <div className="text-xs font-bold text-ink">{lang.name}</div>
+                <div className="text-xs text-ink mt-0.5">{lang.level}</div>
+                <div className="text-xs text-ink-soft mt-0.5 font-sans">{lang.note}</div>
               </div>
             ))}
           </div>

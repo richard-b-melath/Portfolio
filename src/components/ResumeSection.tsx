@@ -22,7 +22,7 @@ const experiences = [
     location: 'Bangalore, India',
     period: '29/10/2025 – 27/02/2026',
     type: 'Production Role',
-    summary: 'Developed features for an AI-driven medical software platform in a fast-paced healthcare startup.',
+    summary: 'Employed as a software developer, building features for the company\'s AI-driven medical software platform.',
     highlights: [
       'Designed and implemented backend services with FastAPI and frontend components with React',
       'Managed application data handling and schemas using MongoDB',
@@ -122,7 +122,7 @@ export const ResumeSection = () => {
   const [activeTab, setActiveTab] = useState<'experience' | 'education' | 'certifications'>('experience');
 
   return (
-    <section id="resume" className="py-20 px-4 sm:px-6 relative bg-black font-mono">
+    <section id="resume" className="py-20 px-4 sm:px-6 relative scene">
       <div className="container mx-auto max-w-5xl">
         {/* Section Header */}
         <motion.div
@@ -130,103 +130,99 @@ export const ResumeSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           viewport={{ once: true }}
-          className="text-center max-w-2xl mx-auto mb-10"
+          className="max-w-2xl mb-10"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/15 text-white text-xs font-medium mb-3">
-            <Terminal size={12} />
-            <span>{t('resume.tag')}</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase">
-            {t('resume.title1')} <span className="text-neutral-400">{t('resume.title2')}</span>
+          <h2 className="text-5xl sm:text-6xl md:text-7xl leading-[0.9] font-display text-ink uppercase">
+            {t('resume.title1')} <span>{t('resume.title2')}</span>
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-neutral-400 leading-relaxed font-sans">
+          <p className="mt-3 text-sm sm:text-base text-ink-soft leading-relaxed font-sans">
             {t('resume.desc')}
           </p>
 
           {/* Dual Resume Download Hub: English & German CV options */}
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-2xl mx-auto">
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl">
             {/* English CV Card */}
-            <div className="p-4 rounded-xl bg-neutral-950 border border-white/15 hover:border-white/30 transition-all text-left flex flex-col justify-between group tech-bracket">
+            <div className="p-4 rounded-xl panel text-left flex flex-col justify-between group">
               <div>
                 <div className="flex items-start justify-between gap-3 mb-2.5">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform">
+                    <div className="w-8 h-8 rounded-lg bg-ink/[0.06] border border-ink/15 flex items-center justify-center text-ink shrink-0 group-hover:scale-105 transition-transform">
                       <FileText size={16} />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-white tracking-tight">Curriculum Vitae (English)</div>
-                      <div className="text-[10px] text-neutral-400 mt-0.5">Primary International • PDF (415 KB)</div>
+                      <div className="text-xs font-bold text-ink tracking-tight">Curriculum Vitae (English)</div>
+                      <div className="text-xs text-ink-soft mt-0.5">Primary International • PDF (90 KB)</div>
                     </div>
                   </div>
-                  <span className="text-[9px] uppercase px-1.5 py-0.5 rounded font-mono font-bold bg-white text-black shrink-0">
+                  <span className="text-xs uppercase px-1.5 py-0.5 rounded font-bold bg-ink text-paper shrink-0">
                     EN
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 pt-3 border-t border-white/10 mt-2">
+              <div className="flex items-center gap-2 pt-3 border-t border-ink/15 mt-2">
                 <a
-                  href="/Resume/RICHARD_CV_ENG_N.pdf"
-                  download="Richard_Biju_Melath_CV_ENG.pdf"
+                  href="/Resume/Richard_Biju_Melath_Eng.pdf"
+                  download="Richard_Biju_Melath_Eng.pdf"
                   className="flex-1"
                 >
-                  <button className="w-full h-8 px-3 rounded-lg bg-white text-black font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-neutral-200 transition-colors cursor-pointer">
+                  <button className="w-full h-8 px-3 rounded-lg bg-ink text-paper font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-role-bright transition-colors cursor-pointer">
                     <Download size={12} />
                     <span>{language === 'de' ? 'Download (EN)' : 'Download (EN)'}</span>
                   </button>
                 </a>
                 <a
-                  href="/Resume/RICHARD_CV_ENG_N.pdf"
+                  href="/Resume/Richard_Biju_Melath_Eng.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-8 px-2.5 rounded-lg border border-white/20 bg-white/5 hover:bg-white/15 text-white text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                  className="h-8 px-2.5 rounded-lg border border-ink/15 bg-ink/[0.06] hover:bg-ink/15 text-ink text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   title="View in new tab"
                 >
                   <Eye size={12} />
-                  <span className="text-[11px]">{language === 'de' ? 'Vorschau' : 'View'}</span>
+                  <span className="text-xs">{language === 'de' ? 'Vorschau' : 'View'}</span>
                 </a>
               </div>
             </div>
 
             {/* German CV Card */}
-            <div className="p-4 rounded-xl bg-neutral-950 border border-white/15 hover:border-white/30 transition-all text-left flex flex-col justify-between group tech-bracket">
+            <div className="p-4 rounded-xl panel text-left flex flex-col justify-between group">
               <div>
                 <div className="flex items-start justify-between gap-3 mb-2.5">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform">
+                    <div className="w-8 h-8 rounded-lg bg-ink/[0.06] border border-ink/15 flex items-center justify-center text-ink shrink-0 group-hover:scale-105 transition-transform">
                       <FileText size={16} />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-white tracking-tight">Lebenslauf (Deutsch)</div>
-                      <div className="text-[10px] text-neutral-400 mt-0.5">Europass Format • PDF (414 KB)</div>
+                      <div className="text-xs font-bold text-ink tracking-tight">Lebenslauf (Deutsch)</div>
+                      <div className="text-xs text-ink-soft mt-0.5">Deutsche Version • PDF (91 KB)</div>
                     </div>
                   </div>
-                  <span className="text-[9px] uppercase px-1.5 py-0.5 rounded font-mono font-bold bg-white text-black shrink-0">
+                  <span className="text-xs uppercase px-1.5 py-0.5 rounded font-bold bg-ink text-paper shrink-0">
                     DE
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 pt-3 border-t border-white/10 mt-2">
+              <div className="flex items-center gap-2 pt-3 border-t border-ink/15 mt-2">
                 <a
-                  href="/Resume/RICHARD_CV_GER_N.pdf"
-                  download="Richard_Biju_Melath_CV_GER.pdf"
+                  href="/Resume/Richard_Biju_Melath_Ger.pdf"
+                  download="Richard_Biju_Melath_Ger.pdf"
                   className="flex-1"
                 >
-                  <button className="w-full h-8 px-3 rounded-lg bg-white text-black font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-neutral-200 transition-colors cursor-pointer">
+                  <button className="w-full h-8 px-3 rounded-lg bg-ink text-paper font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-role-bright transition-colors cursor-pointer">
                     <Download size={12} />
                     <span>{language === 'de' ? 'Download (DE)' : 'Download (DE)'}</span>
                   </button>
                 </a>
                 <a
-                  href="/Resume/RICHARD_CV_GER_N.pdf"
+                  href="/Resume/Richard_Biju_Melath_Ger.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-8 px-2.5 rounded-lg border border-white/20 bg-white/5 hover:bg-white/15 text-white text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                  className="h-8 px-2.5 rounded-lg border border-ink/15 bg-ink/[0.06] hover:bg-ink/15 text-ink text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   title="In neuem Tab ansehen"
                 >
                   <Eye size={12} />
-                  <span className="text-[11px]">{language === 'de' ? 'Vorschau' : 'View'}</span>
+                  <span className="text-xs">{language === 'de' ? 'Vorschau' : 'View'}</span>
                 </a>
               </div>
             </div>
@@ -234,13 +230,13 @@ export const ResumeSection = () => {
         </motion.div>
 
         {/* Tab Selection */}
-        <div className="flex justify-center gap-2 mb-10 text-xs">
+        <div className="flex flex-wrap gap-2 mb-10 text-xs">
           <button
             onClick={() => setActiveTab('experience')}
             className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
               activeTab === 'experience'
-                ? 'bg-white text-black font-semibold'
-                : 'bg-neutral-950 border border-white/10 text-neutral-400 hover:text-white'
+                ? 'bg-ink text-paper font-semibold'
+                : 'bg-raised border border-ink/35 text-ink-soft hover:text-ink'
             }`}
           >
             {t('resume.tab.exp')} ({experiences.length})
@@ -249,8 +245,8 @@ export const ResumeSection = () => {
             onClick={() => setActiveTab('education')}
             className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
               activeTab === 'education'
-                ? 'bg-white text-black font-semibold'
-                : 'bg-neutral-950 border border-white/10 text-neutral-400 hover:text-white'
+                ? 'bg-ink text-paper font-semibold'
+                : 'bg-raised border border-ink/35 text-ink-soft hover:text-ink'
             }`}
           >
             {t('resume.tab.edu')} ({education.length})
@@ -259,8 +255,8 @@ export const ResumeSection = () => {
             onClick={() => setActiveTab('certifications')}
             className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
               activeTab === 'certifications'
-                ? 'bg-white text-black font-semibold'
-                : 'bg-neutral-950 border border-white/10 text-neutral-400 hover:text-white'
+                ? 'bg-ink text-paper font-semibold'
+                : 'bg-raised border border-ink/35 text-ink-soft hover:text-ink'
             }`}
           >
             {t('resume.tab.cert')} ({certifications.length})
@@ -277,48 +273,48 @@ export const ResumeSection = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, delay: index * 0.08 }}
                 viewport={{ once: true }}
-                className="glass-card p-5 sm:p-6 rounded-xl border border-white/10 hover:border-white/30 transition-all tech-bracket"
+                className="panel panel-hover p-5 sm:p-6 rounded-xl"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
                   <div>
-                    <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 text-neutral-300">
+                    <span className="text-xs uppercase px-2 py-0.5 rounded bg-ink/[0.06] border border-ink/15 text-ink">
                       {exp.type}
                     </span>
-                    <h3 className="text-base sm:text-lg font-bold text-white mt-1.5">
+                    <h3 className="text-base sm:text-lg font-bold text-ink mt-1.5">
                       {exp.role}
                     </h3>
-                    <div className="text-xs text-neutral-400 flex items-center gap-1.5 mt-0.5">
-                      <Building2 size={13} className="text-white" />
+                    <div className="text-xs text-ink-soft flex items-center gap-1.5 mt-0.5">
+                      <Building2 size={13} className="text-ink" />
                       <span>{exp.company}</span>
-                      <span className="text-neutral-600">•</span>
+                      <span className="text-ink-soft">•</span>
                       <span>{exp.location}</span>
                     </div>
                   </div>
 
-                  <div className="text-xs text-neutral-400 self-start sm:self-auto mt-2 sm:mt-0 px-2 py-1 rounded bg-white/[0.02] border border-white/5 flex items-center gap-1">
+                  <div className="text-xs text-ink-soft self-start sm:self-auto mt-2 sm:mt-0 px-2 py-1 rounded bg-ink/[0.06] border border-ink/15 flex items-center gap-1">
                     <Calendar size={12} />
                     <span>{exp.period}</span>
                   </div>
                 </div>
 
-                <p className="text-xs text-neutral-300 leading-relaxed mt-2 font-sans">
+                <p className="text-sm text-ink leading-relaxed mt-2 font-sans">
                   {exp.summary}
                 </p>
 
                 <ul className="mt-3 space-y-1.5 font-sans">
                   {exp.highlights.map((item, i) => (
-                    <li key={i} className="text-xs text-neutral-400 flex items-start gap-2">
-                      <CheckCircle2 size={13} className="text-white shrink-0 mt-0.5" />
+                    <li key={i} className="text-xs text-ink-soft flex items-start gap-2">
+                      <CheckCircle2 size={13} className="text-ink shrink-0 mt-0.5" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap gap-1">
+                <div className="mt-4 pt-3 border-t border-ink/15 flex flex-wrap gap-1">
                   {exp.tech.map((t) => (
                     <span
                       key={t}
-                      className="px-2 py-0.5 text-[10px] rounded bg-white/[0.04] text-neutral-300 border border-white/10"
+                      className="px-2 py-0.5 text-xs rounded bg-ink/[0.06] text-ink border border-ink/15"
                     >
                       {t}
                     </span>
@@ -339,22 +335,22 @@ export const ResumeSection = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, delay: index * 0.06 }}
                 viewport={{ once: true }}
-                className="glass-card p-4 sm:p-5 rounded-xl border border-white/10 tech-bracket"
+                className="panel p-4 sm:p-5 rounded-xl"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
-                  <h4 className="text-sm sm:text-base font-bold text-white">
+                  <h4 className="text-sm sm:text-base font-bold text-ink">
                     {edu.degree}
                   </h4>
-                  <span className="text-xs text-neutral-400">{edu.period}</span>
+                  <span className="text-xs text-ink-soft">{edu.period}</span>
                 </div>
 
-                <div className="text-xs text-neutral-400 font-sans">
+                <div className="text-xs text-ink-soft font-sans">
                   {edu.institution} • {edu.location}
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs">
-                  <span className="text-neutral-500 font-sans">{edu.highlight}</span>
-                  <span className="text-black bg-white font-bold px-2 py-0.5 rounded text-[11px]">
+                <div className="mt-3 pt-2.5 border-t border-ink/15 flex items-center justify-between text-xs">
+                  <span className="text-ink-soft font-sans">{edu.highlight}</span>
+                  <span className="text-paper bg-ink font-bold px-2 py-0.5 rounded text-xs">
                     {edu.score}
                   </span>
                 </div>
@@ -365,7 +361,7 @@ export const ResumeSection = () => {
 
         {/* Tab 3: Certifications */}
         {activeTab === 'certifications' && (
-          <div className="glass-card p-5 rounded-xl border border-white/10 space-y-2 tech-bracket">
+          <div className="panel p-5 rounded-xl space-y-2">
             {certifications.map((cert, index) => (
               <motion.div
                 key={cert}
@@ -373,10 +369,10 @@ export const ResumeSection = () => {
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.25, delay: index * 0.03 }}
                 viewport={{ once: true }}
-                className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5 flex items-center gap-2.5"
+                className="p-2.5 rounded-lg bg-ink/[0.06] border border-ink/15 flex items-center gap-2.5"
               >
-                <div className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
-                <span className="text-xs font-sans text-neutral-300">
+                <div className="w-1.5 h-1.5 rounded-full bg-ink shrink-0" />
+                <span className="text-xs font-sans text-ink">
                   {cert}
                 </span>
               </motion.div>

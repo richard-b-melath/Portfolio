@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { 
   X, 
   Download, 
@@ -34,8 +34,8 @@ export const BusinessCardModal = ({ isOpen, onClose }: BusinessCardModalProps) =
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
   const primaryEmail = 'richardbmelath@gmail.com';
-  const primaryPhone = '+919544211720';
-  const whatsappUrl = 'https://wa.me/919544211720';
+  const primaryPhone = '+4915510975729';
+  const whatsappUrl = 'https://wa.me/4915510975729';
   const portfolioUrl = 'https://richardbmelath.vercel.app/';
   const linkedinUrl = 'https://www.linkedin.com/in/richardbmelath/';
   const githubUrl = 'https://github.com/richard-b-melath';
@@ -72,8 +72,8 @@ EMAIL;TYPE=INTERNET,PREF:${primaryEmail}
 URL;TYPE=WORK:${portfolioUrl}
 URL;TYPE=LINKEDIN:${linkedinUrl}
 URL;TYPE=GITHUB:${githubUrl}
-ADR;TYPE=HOME:;;Ernakulam;Kerala;;India
-NOTE:Agentic AI Specialist & Software Developer - DoctorAssist.ai, FastAPI & Data Science @ Universität Trier
+ADR;TYPE=HOME:;;;Trier;;;Germany
+NOTE:Agentic AI Specialist & Software Developer. M.Sc. Data Science @ Universität Trier
 END:VCARD`;
 
   const downloadVCard = () => {
@@ -167,7 +167,7 @@ END:VCARD`;
     <div class="badge">OFFICIAL DIGITAL VISITING CARD</div>
     <h1>Richard Biju Melath</h1>
     <div class="role">Agentic AI Specialist & Software Developer</div>
-    <div class="org">M.Sc. Data Science @ Universität Trier • DoctorAssist.ai</div>
+    <div class="org">M.Sc. Data Science @ Universität Trier</div>
 
     <div class="links">
       <a href="mailto:${primaryEmail}" class="link-item">
@@ -238,12 +238,14 @@ END:VCARD`;
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl w-[95vw] p-0 bg-transparent border-none overflow-hidden [&>button]:hidden shadow-none">
-        <div className="relative p-2 sm:p-6 flex flex-col items-center font-mono">
+        <div className="relative p-2 sm:p-6 flex flex-col items-center ">
           
+          <DialogTitle className="sr-only">{language === 'de' ? 'Digitale Visitenkarte' : 'Digital visiting card'}</DialogTitle>
+
           {/* Custom Close Button */}
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 z-50 p-2 rounded-lg bg-white/10 hover:bg-white hover:text-black text-white border border-white/20 transition-colors cursor-pointer"
+            className="absolute top-0 right-2 z-50 p-2 rounded-lg bg-role text-white border border-ink/20 press cursor-pointer"
             aria-label="Close modal"
           >
             <X size={16} />
@@ -265,24 +267,24 @@ END:VCARD`;
                 rotateY: tilt.y,
               }}
               transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-              className="relative rounded-2xl bg-black border border-white/20 p-5 sm:p-8 shadow-[0_0_60px_rgba(255,255,255,0.08)] overflow-hidden tech-bracket"
+              className="relative rounded-2xl panel p-5 sm:p-8 overflow-hidden"
               style={{
                 transformStyle: 'preserve-3d',
               }}
             >
-              <div className="absolute inset-0 bg-gradient-to-tr from-white/[0.04] via-transparent to-white/[0.02] pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-tr from-ink/[0.04] via-transparent to-ink/[0.02] pointer-events-none" />
 
               {/* Card Top */}
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-7 rounded bg-neutral-800 border border-white/30 p-0.5 flex items-center justify-center">
-                    <div className="w-full h-full rounded border border-white/20 grid grid-cols-2 grid-rows-2 gap-0.5 p-0.5 bg-neutral-900" />
+                  <div className="w-10 h-7 rounded bg-raised border border-ink/25 p-0.5 flex items-center justify-center">
+                    <div className="w-full h-full rounded border border-ink/25 grid grid-cols-2 grid-rows-2 gap-0.5 p-0.5 bg-paper" />
                   </div>
-                  <Wifi size={16} className="rotate-90 text-neutral-500" />
+                  <Wifi size={16} className="rotate-90 text-ink-soft" />
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] uppercase tracking-widest text-white font-bold px-2 py-0.5 rounded-full bg-white/10 border border-white/20">
+                  <span className="text-xs uppercase text-ink font-bold px-2 py-0.5 rounded-full bg-ink/[0.06] border border-ink/25">
                     DIGITAL VISITING CARD
                   </span>
                 </div>
@@ -292,68 +294,68 @@ END:VCARD`;
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
                 <div className="md:col-span-7 space-y-3">
                   <div>
-                    <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    <h2 className="text-lg sm:text-xl font-bold text-ink tracking-tight">
                       Richard Biju Melath
                     </h2>
-                    <p className="text-xs text-neutral-300 font-medium mt-0.5">
+                    <p className="text-xs text-ink font-medium mt-0.5">
                       Agentic AI Specialist & Software Developer
                     </p>
-                    <p className="text-[11px] text-neutral-500 mt-0.5">
-                      DoctorAssist.ai • M.Sc. Data Science @ Trier
+                    <p className="text-xs text-ink-soft mt-0.5">
+                      M.Sc. Data Science @ Universität Trier
                     </p>
                   </div>
 
                   {/* Direct Clickable Contact Links */}
-                  <div className="space-y-2 pt-1 text-xs text-neutral-300">
+                  <div className="space-y-2 pt-1 text-xs text-ink">
                     <a
                       href={`mailto:${primaryEmail}`}
-                      className="flex items-center gap-2 hover:text-white transition-colors group cursor-pointer"
+                      className="flex items-center gap-2 hover:text-ink transition-colors group cursor-pointer"
                       title="Send email"
                     >
-                      <Mail size={13} className="text-neutral-400 group-hover:text-white shrink-0" />
-                      <span className="truncate underline-offset-2 group-hover:underline text-[11px]">{primaryEmail}</span>
+                      <Mail size={13} className="text-ink-soft group-hover:text-ink shrink-0" />
+                      <span className="truncate underline-offset-2 group-hover:underline text-xs">{primaryEmail}</span>
                     </a>
 
                     <a
                       href={`tel:${primaryPhone}`}
-                      className="flex items-center gap-2 hover:text-white transition-colors group cursor-pointer"
+                      className="flex items-center gap-2 hover:text-ink transition-colors group cursor-pointer"
                       title="Call phone"
                     >
-                      <Phone size={13} className="text-neutral-400 group-hover:text-white shrink-0" />
-                      <span className="underline-offset-2 group-hover:underline text-[11px]">+91 9544211720</span>
+                      <Phone size={13} className="text-ink-soft group-hover:text-ink shrink-0" />
+                      <span className="underline-offset-2 group-hover:underline text-xs">+49 155 10975729</span>
                     </a>
 
                     <a
                       href={whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 hover:text-white transition-colors group cursor-pointer"
+                      className="flex items-center gap-2 hover:text-ink transition-colors group cursor-pointer"
                       title="Chat on WhatsApp"
                     >
-                      <MessageCircle size={13} className="text-neutral-400 group-hover:text-white shrink-0" />
-                      <span className="underline-offset-2 group-hover:underline text-[11px]">Chat on WhatsApp</span>
+                      <MessageCircle size={13} className="text-ink-soft group-hover:text-ink shrink-0" />
+                      <span className="underline-offset-2 group-hover:underline text-xs">Chat on WhatsApp</span>
                     </a>
 
-                    <div className="flex items-center gap-2 text-neutral-400">
-                      <MapPin size={13} className="text-neutral-500 shrink-0" />
-                      <span className="text-[11px]">Trier, Germany / Ernakulam, India</span>
+                    <div className="flex items-center gap-2 text-ink-soft">
+                      <MapPin size={13} className="text-ink-soft shrink-0" />
+                      <span className="text-xs">Trier, Germany</span>
                     </div>
 
                     <a
                       href={portfolioUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 hover:text-white transition-colors group cursor-pointer"
+                      className="flex items-center gap-2 hover:text-ink transition-colors group cursor-pointer"
                       title="Visit Portfolio"
                     >
-                      <Globe size={13} className="text-neutral-400 group-hover:text-white shrink-0" />
-                      <span className="text-white underline underline-offset-2 text-[11px]">richardbmelath.vercel.app</span>
+                      <Globe size={13} className="text-ink-soft group-hover:text-ink shrink-0" />
+                      <span className="text-ink underline underline-offset-2 text-xs">richardbmelath.vercel.app</span>
                     </a>
                   </div>
                 </div>
 
                 {/* QR Code Section: Redirects directly to the domain visiting card /card */}
-                <div className="md:col-span-5 flex flex-col items-center justify-center p-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-center">
+                <div className="md:col-span-5 flex flex-col items-center justify-center p-3.5 rounded-xl bg-ink/[0.06] border border-ink/25 text-center">
                   <div className="p-2.5 bg-white rounded-lg shadow-md">
                     <QRCodeCanvas
                       value={cardUrl}
@@ -364,22 +366,22 @@ END:VCARD`;
                       className="rounded"
                     />
                   </div>
-                  <span className="text-[9px] text-white font-semibold mt-2.5 uppercase tracking-wider">
+                  <span className="text-xs text-ink font-semibold mt-2.5 uppercase">
                     Scan for Digital Card
                   </span>
-                  <span className="text-[8px] text-neutral-400 mt-0.5 line-clamp-1">
+                  <span className="text-xs text-ink-soft mt-0.5 line-clamp-1">
                     Redirects to {cardUrl.replace('https://', '')}
                   </span>
                 </div>
               </div>
 
               {/* Action Buttons: Download options with clickable links */}
-              <div className="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+              <div className="mt-6 pt-4 border-t border-ink/25 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
                 <div className="flex flex-wrap items-center gap-2">
                   {/* Download HTML with clickable links */}
                   <button
                     onClick={downloadHtmlCard}
-                    className="h-8 px-3 rounded-lg bg-white text-black font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-neutral-200 transition-colors cursor-pointer"
+                    className="h-8 px-3 rounded-lg bg-ink text-paper font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-role-bright transition-colors cursor-pointer"
                     title="Download interactive HTML card with live links"
                   >
                     <FileCode size={12} />
@@ -389,7 +391,7 @@ END:VCARD`;
                   {/* Save vCard */}
                   <button
                     onClick={downloadVCard}
-                    className="h-8 px-2.5 rounded-lg border border-white/20 bg-white/5 text-white text-xs hover:bg-white/10 transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg border border-ink/25 bg-ink/[0.06] text-ink text-xs hover:bg-ink/10 transition-colors flex items-center justify-center gap-1 cursor-pointer"
                     title="Save contact directly to phone"
                   >
                     <Download size={12} />
@@ -399,10 +401,10 @@ END:VCARD`;
                   {/* Copy Details */}
                   <button
                     onClick={copyDetails}
-                    className="h-8 px-2.5 rounded-lg border border-white/20 bg-white/5 text-white text-xs hover:bg-white/10 transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg border border-ink/25 bg-ink/[0.06] text-ink text-xs hover:bg-ink/10 transition-colors flex items-center justify-center gap-1 cursor-pointer"
                     title="Copy details"
                   >
-                    {copied ? <Check size={12} className="text-white" /> : <Copy size={12} />}
+                    {copied ? <Check size={12} className="text-ink" /> : <Copy size={12} />}
                     <span>{copied ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
@@ -411,7 +413,7 @@ END:VCARD`;
                   {/* Link to Standalone /card Route */}
                   <a
                     href="/card"
-                    className="h-8 px-2.5 rounded-lg border border-white/20 bg-white/5 hover:bg-white hover:text-black text-white text-xs flex items-center gap-1 transition-colors cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg border border-ink/25 bg-ink/[0.06] hover:bg-ink hover:text-paper text-ink text-xs flex items-center gap-1 transition-colors cursor-pointer"
                     title="Open full page card"
                   >
                     <ExternalLink size={12} />
@@ -420,7 +422,7 @@ END:VCARD`;
 
                   <button
                     onClick={handleShare}
-                    className="h-8 px-2.5 rounded-lg border border-white/15 hover:bg-white/10 text-white text-xs flex items-center gap-1 transition-colors cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg border border-ink/25 hover:bg-ink/10 text-ink text-xs flex items-center gap-1 transition-colors cursor-pointer"
                     title="Share link"
                   >
                     <Share2 size={12} />
@@ -430,7 +432,7 @@ END:VCARD`;
                     href={linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 rounded-lg bg-white/5 hover:bg-white hover:text-black text-neutral-300 transition-colors"
+                    className="p-2 rounded-lg bg-ink/[0.06] hover:bg-ink hover:text-paper text-ink transition-colors"
                     title="LinkedIn"
                   >
                     <Linkedin size={13} />
@@ -440,7 +442,7 @@ END:VCARD`;
                     href={githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 rounded-lg bg-white/5 hover:bg-white hover:text-black text-neutral-300 transition-colors"
+                    className="p-2 rounded-lg bg-ink/[0.06] hover:bg-ink hover:text-paper text-ink transition-colors"
                     title="GitHub"
                   >
                     <Github size={13} />

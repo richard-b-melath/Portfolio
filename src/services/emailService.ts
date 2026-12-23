@@ -15,12 +15,16 @@ export interface EmailDispatchResponse {
   error?: string;
 }
 
+// Problems the visitor has to resolve; the fallback must not be used to get around them
+const VISITOR_ERROR_STATUSES = [400, 403, 429];
+
 export async function sendContactEmail(data: ContactFormData): Promise<EmailDispatchResponse> {
   const ticketId = `TX-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
   const nowIso = new Date().toISOString();
   const primaryRecipient = 'richardbmelath@gmail.com';
 
   // 1. Try primary SMTP endpoint (/api/send-email)
+  let visitorError: string | null = null;
   try {
     const response = await fetch('/api/send-email', {
       method: 'POST',
@@ -46,21 +50,20 @@ export async function sendContactEmail(data: ContactFormData): Promise<EmailDisp
           ticketId,
         };
       }
-      // If server responded with a specific error (e.g. missing SMTP_PASS)
-      if (json.error && json.error.includes('SMTP_PASS')) {
-        throw new Error(json.error);
-      }
+    } else if (VISITOR_ERROR_STATUSES.includes(response.status)) {
+      const json = await response.json();
+      visitorError = json.error || 'Your message could not be sent.';
+    } else {
+      console.warn(`SMTP endpoint failed with status ${response.status}, using fallback.`);
     }
-  } catch (err: any) {
-    console.warn('Direct SMTP endpoint attempt:', err?.message);
-    // If it's a configuration error with SMTP_PASS, re-throw so the user gets informed
-    if (err?.message && err.message.includes('SMTP_PASS')) {
-      throw err;
-    }
+  } catch (err) {
+    console.warn('SMTP endpoint unavailable, using fallback:', err);
   }
 
+  if (visitorError) throw new Error(visitorError);
+
   // 2. Fallback to FormSubmit AJAX (uses SMTP mailer to forward to richardbmelath@gmail.com)
-  // This guarantees that in static hosting or while testing before .env is populated, emails still arrive!
+  // Used on static hosting, or when the SMTP endpoint is down or not configured
   try {
     const fallbackRes = await fetch(`https://formsubmit.co/ajax/${primaryRecipient}`, {
       method: 'POST',
@@ -79,7 +82,9 @@ export async function sendContactEmail(data: ContactFormData): Promise<EmailDisp
       }),
     });
 
-    if (fallbackRes.ok) {
+    // FormSubmit answers 200 with success "false" when it has not accepted the message
+    const fallbackJson = await fallbackRes.json();
+    if (fallbackRes.ok && String(fallbackJson.success) === 'true') {
       return {
         success: true,
         provider: 'formsubmit_fallback',
@@ -88,11 +93,12 @@ export async function sendContactEmail(data: ContactFormData): Promise<EmailDisp
         ticketId,
       };
     }
+    console.error('Fallback email delivery rejected:', fallbackJson.message);
   } catch (fallbackErr) {
     console.error('Fallback email delivery error:', fallbackErr);
   }
 
   throw new Error(
-    `Delivery failed. Please configure SMTP_PASS in .env or write directly to ${primaryRecipient}`
+    `Your message could not be delivered. Please write directly to ${primaryRecipient}`
   );
 }
