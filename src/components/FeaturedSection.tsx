@@ -57,11 +57,11 @@ const honors = [
   },
   {
     id: 4,
-    title: 'IBM watsonx Challenge: Students – Winning Team',
+    title: 'IBM watsonx Challenge: Students – Top 10',
     issuer: 'IBM • Team Voxia',
     date: '2024',
-    highlight: 'Challenge Winner',
-    description: 'Team Voxia was named among the winners of the prompt engineering track. Also shortlisted for the IBM watsonx AI hackathon at the IBM Kochi office and for the IEDC Innovation Challenge.',
+    highlight: 'Top 10 Team',
+    description: 'Team Voxia finished in the top 10, competing in the prompt engineering track. Also shortlisted for the IBM watsonx AI hackathon at the IBM Kochi office and for the IEDC Innovation Challenge.',
     link: '/ibm2.jpg',
   },
 ];

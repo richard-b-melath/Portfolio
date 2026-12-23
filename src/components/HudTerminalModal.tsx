@@ -168,7 +168,7 @@ ENVIRONMENT & EASTER EGGS:
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'output',
-          text: 'Navigating to [PUBLICATIONS & HONORS]... IEEE (2025), IJISAE (2024), Institutional Appreciation, IBM watsonx Challenge winner (Team Voxia).',
+          text: 'Navigating to [PUBLICATIONS & HONORS]... IEEE (2025), IJISAE (2024), Institutional Appreciation, IBM watsonx Challenge top 10 (Team Voxia).',
         });
         onNavigate('featured');
         break;
