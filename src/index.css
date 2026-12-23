@@ -146,9 +146,10 @@
   .hero-stage {
     position: relative;
     isolation: isolate;
-    height: 100svh;
-    min-height: 680px;
-    max-height: 1100px;
+    --stage: clamp(680px, 100svh, 1100px);
+    --name-top: clamp(84px, 11svh, 120px);
+    --name-clear: 18.5rem;
+    height: var(--stage);
   }
 
   .hero-beam {
@@ -166,14 +167,15 @@
   .hero-name-back {
     position: absolute;
     z-index: -2;
-    top: clamp(84px, 11svh, 120px);
+    top: var(--name-top);
     left: 0;
     right: 0;
     text-align: center;
     white-space: nowrap;
     font-family: 'Big Shoulders Display', sans-serif;
     font-weight: 900;
-    font-size: min(31.5vw, 74svh, 560px);
+    /* The height term keeps the letters above the intro text on wide, short screens */
+    font-size: min(31.5vw, calc((var(--stage) - var(--name-top) - var(--name-clear)) / 0.86), 560px);
     line-height: 0.86;
     letter-spacing: -0.01em;
   }
@@ -233,7 +235,7 @@
     text-align: center;
     font-family: 'Big Shoulders Display', sans-serif;
     font-weight: 800;
-    font-size: clamp(3rem, 8.4vw, 8.5rem);
+    font-size: clamp(3rem, 7vw, 7.25rem);
     line-height: 0.85;
     text-transform: uppercase;
     pointer-events: none;
@@ -243,15 +245,21 @@
   .hero-roles {
     position: absolute;
     bottom: 4rem;
-    width: min(27vw, 23rem);
+    width: min(31vw, 27rem);
   }
 
-  .hero-intro { left: max(1.5rem, calc(50vw - 41rem)); }
-  .hero-roles { right: max(1.5rem, calc(50vw - 41rem)); }
+  .hero-intro { left: max(1.5rem, calc(50vw - 45rem)); }
+  .hero-roles { right: max(1.5rem, calc(50vw - 45rem)); width: min(27vw, 23rem); }
 
   @media (min-width: 1024px) {
     .hero-roles { transition: transform 300ms var(--ease-out); }
     [data-snowman] .hero-roles { transform: translateY(-7.5rem); }
+    [data-snowman] .hero-stage { --name-clear: 26rem; }
+  }
+
+  /* Narrower columns wrap the buttons onto a second row */
+  @media (min-width: 1024px) and (max-width: 1339px) {
+    .hero-stage { --name-clear: 23.5rem; }
   }
 
   .role-button {
@@ -294,8 +302,6 @@
   @media (max-width: 1023px) {
     .hero-stage {
       height: auto;
-      min-height: 0;
-      max-height: none;
       padding: min(118vw, 700px) 1rem 0;
     }
 

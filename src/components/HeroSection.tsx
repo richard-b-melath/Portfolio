@@ -123,8 +123,8 @@ export const HeroSection = () => {
             {t('hero.subtitle1')}, {t('hero.subtitle2')}
           </p>
           <p className="mt-2 text-base leading-relaxed text-ink-soft max-w-[40ch]">{t('hero.bio')}</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <a href={role.href} className="h-12 px-5 rounded-md btn-primary flex items-center gap-2">
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <a href={role.href} className="h-12 px-4 rounded-md btn-primary flex items-center gap-2">
               <span>{role[language].cta}</span>
               <ArrowRight size={17} />
             </a>
@@ -132,7 +132,7 @@ export const HeroSection = () => {
               href={language === 'de' ? '/Resume/Richard_Biju_Melath_Ger.pdf' : '/Resume/Richard_Biju_Melath_Eng.pdf'}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-12 px-5 rounded-md btn-secondary flex items-center gap-2"
+              className="h-12 px-4 rounded-md btn-secondary flex items-center gap-2"
             >
               <Download size={17} />
               <span>{t('hero.btn.resume')}</span>
