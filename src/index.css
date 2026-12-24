@@ -186,7 +186,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: min(70svh, 780px);
+    height: min(70svh, 780px, 44vw);
     display: flex;
     justify-content: center;
     pointer-events: none;

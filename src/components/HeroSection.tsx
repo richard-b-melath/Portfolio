@@ -11,8 +11,8 @@ const roles = [
   {
     id: 'orchestrator' as const,
     href: '#projects',
-    en: { name: 'The Orchestrator', line: 'Agents that reason, argue and hand work to each other.', cta: 'See the projects', figure: 'Tempo, a hooded conductor with a crescent face guiding three lights' },
-    de: { name: 'Der Dirigent', line: 'Agenten, die denken, diskutieren und Aufgaben weitergeben.', cta: 'Zu den Projekten', figure: 'Tempo, ein Dirigent mit Kapuze und Sichelgesicht, der drei Lichter lenkt' },
+    en: { name: 'The Orchestrator', line: 'Agents that reason, argue and hand work to each other.', cta: 'See the projects', figure: 'A hooded guardian with glowing eyes holding a cube of light, circled by code, brain and chart panels' },
+    de: { name: 'Der Dirigent', line: 'Agenten, die denken, diskutieren und Aufgaben weitergeben.', cta: 'Zu den Projekten', figure: 'Ein Wächter mit Kapuze und leuchtenden Augen, der einen Lichtwürfel hält, umkreist von Code-, Gehirn- und Diagrammtafeln' },
   },
   {
     id: 'architect' as const,

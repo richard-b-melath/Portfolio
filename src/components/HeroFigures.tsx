@@ -32,7 +32,7 @@ const SantaHat = () => (
   </g>
 );
 
-const Frame = ({ id, label, children }: { id: string; label: string; children: ReactNode }) => {
+const Frame = ({ id, label, hat, children }: { id: string; label: string; hat?: string; children: ReactNode }) => {
   const { showChristmas } = useEnvironment();
   return (
   <svg viewBox="0 0 800 900" role="img" aria-label={label}>
@@ -62,48 +62,15 @@ const Frame = ({ id, label, children }: { id: string; label: string; children: R
       </radialGradient>
     </defs>
     {children}
-    {showChristmas && <SantaHat />}
+    {showChristmas && <g transform={hat}><SantaHat /></g>}
   </svg>
   );
 };
 
-/** Tempo conducts three small lights. Crescent face, fanned collar, long coat. */
-const Tempo = ({ label }: { label: string }) => (
-  <Frame id="tempo" label={label}>
-    <Mirrored>
-      {/* Fanned collar */}
-      <path d="M400 420 L214 116 L262 300 Z" fill="url(#tempo-cloth)" />
-      <path d="M400 440 L150 196 L236 372 Z" fill="url(#tempo-deep)" />
-      <path d="M400 470 L112 296 L226 446 Z" fill="url(#tempo-cloth)" />
-      <path d="M214 116 L262 300 M150 196 L236 372 M112 296 L226 446" stroke="url(#tempo-rim)" strokeWidth="5" fill="none" />
-      {/* Coat */}
-      <path d="M400 430 L250 452 Q142 480 108 600 L60 900 H400 Z" fill="url(#tempo-cloth)" />
-      <path d="M250 452 Q142 480 108 600 L60 900" fill="none" stroke="url(#tempo-rim)" strokeWidth="6" />
-      <path d="M250 452 L344 640 L322 900 H232 L262 660 L198 566 Z" fill="url(#tempo-deep)" />
-      <path d="M250 452 L344 640 L322 900" fill="none" stroke="url(#tempo-rim)" strokeWidth="3" />
-      <path d="M150 560 L176 900 M206 640 L212 900" stroke="#0c0c10" strokeWidth="5" opacity=".7" />
-    </Mirrored>
-    <path d="M330 446 L400 640 L470 446 L400 480 Z" fill="#0d0d11" />
-    {/* Head: a crescent face held inside a dark hood */}
-    <path d="M400 74 Q528 96 520 262 Q512 396 400 452 Q288 396 280 262 Q272 96 400 74 Z" fill="url(#tempo-deep)" />
-    <path d="M400 74 Q272 96 280 262 Q288 396 400 452" fill="none" stroke="url(#tempo-rim)" strokeWidth="6" />
-    <path d="M430 122 Q306 134 312 266 Q320 378 412 424 Q364 344 372 262 Q380 176 430 122 Z" fill="url(#tempo-bone)" />
-    <path d="M430 122 Q380 176 372 262 Q364 344 412 424" fill="none" stroke="#5f5963" strokeWidth="3" />
-    <path d="M326 262 Q344 248 362 260 Q344 270 326 262 Z" fill="#141318" />
-    <path d="M420 262 Q442 246 468 262 Q442 272 420 262 Z" fill={LIGHT} />
-    {/* Raised hand and baton */}
-    <path d="M560 900 L596 700 L640 566 L700 590 L672 740 L668 900 Z" fill="url(#tempo-cloth)" />
-    <path d="M640 566 L596 700 L560 900" fill="none" stroke="url(#tempo-rim)" strokeWidth="5" />
-    <path d="M636 578 L640 520 L662 486 L700 494 L712 540 L700 592 Z" fill="url(#tempo-bone)" />
-    <path d="M652 536 L706 530 M650 558 L704 556" stroke="#6d6770" strokeWidth="4" />
-    <path d="M676 520 L590 356" stroke="#fffaf0" strokeWidth="7" strokeLinecap="round" />
-    {/* The three lights it conducts */}
-    <path d="M590 356 Q676 230 724 300 Q770 372 716 420 M590 356 Q600 250 660 160" fill="none" stroke={LIGHT} strokeWidth="2.5" strokeDasharray="3 11" strokeLinecap="round" />
-    <g className="figure-lights">
-      <circle cx="590" cy="350" r="34" fill="url(#tempo-glow)" />
-      <circle cx="662" cy="152" r="28" fill="url(#tempo-glow)" />
-      <circle cx="722" cy="296" r="24" fill="url(#tempo-glow)" />
-    </g>
+/** The Orchestrator is a painted picture rather than a drawing, so its orange light is baked in. */
+const Orchestrator = ({ label }: { label: string }) => (
+  <Frame id="orchestrator" label={label} hat="translate(58 39) scale(.85)">
+    <image href="/orchestrator.webp" x="-62" y="23" width="887" height="880" />
   </Frame>
 );
 
@@ -198,4 +165,4 @@ const Lumen = ({ label }: { label: string }) => (
   </Frame>
 );
 
-export const heroFigures = { orchestrator: Tempo, architect: Bastion, researcher: Lumen };
+export const heroFigures = { orchestrator: Orchestrator, architect: Bastion, researcher: Lumen };
