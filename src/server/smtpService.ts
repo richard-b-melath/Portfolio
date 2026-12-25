@@ -18,9 +18,6 @@ export interface SmtpConfig {
 
 export interface SendResult {
   success: boolean;
-  messageId?: string;
-  recipient?: string;
-  timestamp?: string;
   error?: string;
   /** 'invalid' = the visitor can correct it, 'config' = the server is not set up */
   reason?: 'invalid' | 'config';
@@ -103,102 +100,49 @@ export async function sendPortfolioEmail(
     },
   });
 
-  const nowIso = new Date().toISOString();
   const formattedDate = new Date().toLocaleString('en-US', {
     timeZone: 'Europe/Berlin',
     dateStyle: 'full',
     timeStyle: 'long',
   });
 
-  const emailSubject = `[Portfolio] ${subject || 'New Message'} from ${name}`;
+  const emailSubject = `[Portfolio] ${subject || 'New message'} from ${name}`;
 
   // Everything below comes from a visitor, so escape it before it enters the HTML
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const mailtoAddress = encodeURIComponent(email);
 
-  const htmlContent = `
-<!DOCTYPE html>
+  const row = (label: string, value: string) =>
+    `<tr><td style="padding:6px 20px 6px 0;color:#6b6872;vertical-align:top">${label}</td><td style="padding:6px 0;color:#17171c">${value}</td></tr>`;
+
+  const htmlContent = `<!DOCTYPE html>
 <html>
-<head>
-  <meta charset="utf-8">
-  <title>New Portfolio Message</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #050505; color: #f5f5f5; margin: 0; padding: 24px; }
-    .card { max-width: 600px; margin: 0 auto; background: #0d0d0d; border: 1px solid #262626; border-radius: 12px; overflow: hidden; }
-    .header { background: #141414; padding: 20px 24px; border-bottom: 1px solid #262626; }
-    .header-badge { display: inline-block; font-size: 10px; font-family: monospace; letter-spacing: 1px; color: #ffffff; background: #262626; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; margin-bottom: 8px; }
-    .title { font-size: 18px; font-weight: 700; margin: 0; color: #ffffff; }
-    .body { padding: 24px; }
-    .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
-    .meta-table td { padding: 8px 0; border-bottom: 1px solid #1f1f1f; }
-    .meta-label { color: #888888; width: 120px; font-family: monospace; font-size: 11px; text-transform: uppercase; }
-    .meta-val { color: #ffffff; font-weight: 500; }
-    .message-box { background: #141414; border: 1px solid #262626; border-radius: 8px; padding: 16px; margin-top: 16px; font-size: 14px; line-height: 1.6; color: #e5e5e5; white-space: pre-wrap; }
-    .footer { padding: 16px 24px; background: #0a0a0a; border-top: 1px solid #1f1f1f; text-align: center; font-size: 11px; color: #666666; font-family: monospace; }
-    .button { display: inline-block; background: #ffffff; color: #000000; text-decoration: none; font-weight: 600; font-size: 12px; padding: 10px 20px; border-radius: 6px; margin-top: 16px; font-family: monospace; text-transform: uppercase; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="header">
-      <div class="header-badge">● SMTP DISPATCH // INBOX NOTIFICATION</div>
-      <h1 class="title">New Message Transmitted via Portfolio</h1>
-    </div>
-    <div class="body">
-      <table class="meta-table">
-        <tr>
-          <td class="meta-label">From Name:</td>
-          <td class="meta-val">${safeName}</td>
-        </tr>
-        <tr>
-          <td class="meta-label">Reply Email:</td>
-          <td class="meta-val"><a href="mailto:${mailtoAddress}" style="color: #ffffff; text-decoration: underline;">${safeEmail}</a></td>
-        </tr>
-        <tr>
-          <td class="meta-label">Subject:</td>
-          <td class="meta-val">${escapeHtml(subject || 'General Inquiry')}</td>
-        </tr>
-        <tr>
-          <td class="meta-label">Timestamp:</td>
-          <td class="meta-val">${formattedDate}</td>
-        </tr>
+<head><meta charset="utf-8"><title>New message from ${safeName}</title></head>
+<body style="margin:0;padding:24px;background:#f1f1f4;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#17171c">
+  <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden">
+    <div style="padding:22px 28px;background:#2958e0;color:#ffffff;font-size:20px;font-weight:700">New message from ${safeName}</div>
+    <div style="padding:24px 28px 28px">
+      <div style="white-space:pre-wrap">${escapeHtml(message)}</div>
+      <table style="margin-top:24px;border-collapse:collapse;font-size:14px">
+        ${row('Email', `<a href="mailto:${mailtoAddress}" style="color:#2958e0">${safeEmail}</a>`)}
+        ${row('Subject', escapeHtml(subject || 'None given'))}
+        ${row('Sent', formattedDate)}
       </table>
-
-      <div style="font-size: 11px; color: #888888; font-family: monospace; text-transform: uppercase; margin-bottom: 6px;">
-        Transmitted Message Content:
-      </div>
-      <div class="message-box">
-${escapeHtml(message)}
-      </div>
-
-      <div style="text-align: center; margin-top: 24px;">
-        <a href="mailto:${mailtoAddress}?subject=${encodeURIComponent(`Re: ${subject || 'Your Portfolio Inquiry'}`)}" class="button">
-          Reply Directly to ${safeName} &rarr;
-        </a>
-      </div>
-    </div>
-    <div class="footer">
-      Richard Biju Melath Portfolio • Automated Google SMTP Dispatcher
+      <p style="margin:24px 0 0;font-size:14px;color:#6b6872">Reply to this email to answer ${safeName} directly.</p>
     </div>
   </div>
 </body>
-</html>
-  `;
+</html>`;
 
-  const info = await transporter.sendMail({
+  await transporter.sendMail({
     from: { name, address: user },
     replyTo: { name, address: email },
     to,
     subject: emailSubject,
-    text: `New Portfolio Message\n\nFrom: ${name} (${email})\nSubject: ${subject || 'General Inquiry'}\nTime: ${formattedDate}\n\nMessage:\n${message}`,
+    text: `New portfolio message\n\nFrom: ${name} (${email})\nSubject: ${subject || 'None given'}\nTime: ${formattedDate}\n\nMessage:\n${message}`,
     html: htmlContent,
   });
 
-  return {
-    success: true,
-    messageId: info.messageId,
-    recipient: to,
-    timestamp: nowIso,
-  };
+  return { success: true };
 }

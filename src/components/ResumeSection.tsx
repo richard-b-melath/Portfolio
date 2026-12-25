@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Download, Eye, ChevronDown, CheckCircle2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
+import { Download, Eye, Plus } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import { SectionHeading } from './SectionHeading';
 
 const experiences = [
   {
@@ -175,35 +176,94 @@ const cvFiles = [
   { label: 'Lebenslauf (Deutsch)', href: '/Resume/Richard_Biju_Melath_Ger.pdf' },
 ];
 
-export const ResumeSection = () => {
-  const { t, language } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'experience' | 'education' | 'certifications'>('experience');
+type Tab = 'experience' | 'education' | 'certifications';
+
+const ExperienceTimeline = () => {
+  const { language } = useLanguage();
+  const [openPeriod, setOpenPeriod] = useState<string | null>(experiences[0].period);
+  const ref = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 70%', 'end 55%'] });
+  const drawn = useSpring(scrollYProgress, { stiffness: 120, damping: 28 });
+  const jobs = experiences.map(({ de, ...en }) => (language === 'de' ? { ...en, ...de } : en));
 
   return (
-    <section id="resume" className="py-14 px-4 sm:px-6 relative scene">
-      <div className="mx-auto max-w-6xl">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6"
-        >
-          <h2 className="text-4xl sm:text-5xl md:text-6xl leading-[0.9] font-display text-ink uppercase">
-            {t('resume.title1')} <span>{t('resume.title2')}</span>
-          </h2>
+    <ol ref={ref} className="relative pl-8 sm:pl-10">
+      <span aria-hidden="true" className="absolute left-[5px] top-3 bottom-6 w-0.5 bg-ink/15" />
+      <motion.span aria-hidden="true" style={{ scaleY: drawn }} className="absolute left-[5px] top-3 bottom-6 w-0.5 origin-top bg-role-bright" />
 
-          {/* CV downloads, English and German */}
-          <div className="grid gap-2 shrink-0">
-            {cvFiles.map(({ label, href }) => (
-              <div key={href} className="flex items-center gap-2">
-                <a
-                  href={href}
-                  download
-                  className="flex-1 h-10 px-4 rounded-lg bg-ink text-paper font-semibold text-sm flex items-center gap-2 hover:bg-role-bright transition-colors"
+      {jobs.map((job) => {
+        const isOpen = job.period === openPeriod;
+        const panelId = `job-${job.period.replace(/\W+/g, '')}`;
+        return (
+          <li key={job.period} className="relative pb-8 last:pb-0">
+            <span
+              aria-hidden="true"
+              className={`absolute -left-8 sm:-left-10 top-2.5 h-3 w-3 rounded-full transition-[background-color,box-shadow] duration-300 ${
+                isOpen ? 'bg-role-bright shadow-[0_0_0_6px_rgb(var(--role)/0.45)]' : 'bg-[#6b6872]'
+              }`}
+            />
+            <h3>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => setOpenPeriod(isOpen ? null : job.period)}
+                className="group w-full flex items-start justify-between gap-4 text-left"
+              >
+                <span>
+                  <span className="block text-xl sm:text-2xl font-bold leading-snug tracking-[-0.01em] text-ink group-hover:text-role-bright transition-colors">{job.role}</span>
+                  <span className="mt-1 block text-base font-normal text-ink-soft">{job.company}, {job.location}</span>
+                  <span className="mt-0.5 block text-base font-normal text-ink-soft">{job.period}, {job.type}</span>
+                </span>
+                <Plus size={22} aria-hidden="true" className={`mt-1 shrink-0 text-ink transition-transform duration-300 ${isOpen ? 'rotate-45' : ''}`} />
+              </button>
+            </h3>
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  id={panelId}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+                  className="overflow-hidden"
                 >
-                  <Download size={14} />
+                  <p className="pt-4 text-base leading-relaxed text-ink">{job.summary}</p>
+                  <ul className="mt-3 space-y-2 list-disc pl-5 marker:text-role-bright text-base leading-relaxed text-ink-soft">
+                    {job.highlights.map((item) => <li key={item}>{item}</li>)}
+                  </ul>
+                  <p className="mt-4 text-base font-bold text-ink">{job.tech.join(', ')}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </li>
+        );
+      })}
+    </ol>
+  );
+};
+
+export const ResumeSection = () => {
+  const { t, language } = useLanguage();
+  const [activeTab, setActiveTab] = useState<Tab>('experience');
+
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'experience', label: t('resume.tab.exp') },
+    { id: 'education', label: t('resume.tab.edu') },
+    { id: 'certifications', label: t('resume.tab.cert') },
+  ];
+
+  return (
+    <section id="resume" className="relative scroll-mt-11 bg-paper px-4 sm:px-6 py-16 lg:py-24">
+      <div className="mx-auto max-w-6xl grid gap-10 lg:gap-16 lg:grid-cols-[21rem_1fr] items-start">
+        <div className="lg:sticky lg:top-28">
+          <SectionHeading className="lg:text-6xl">{`${t('resume.title1')} ${t('resume.title2')}`}</SectionHeading>
+
+          <div className="mt-7 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+            {cvFiles.map(({ label, href }) => (
+              <div key={href} className="flex gap-2">
+                <a href={href} download className="flex-1 h-12 px-4 rounded-md btn-secondary flex items-center gap-2.5">
+                  <Download size={17} aria-hidden="true" />
                   {label}
                 </a>
                 <a
@@ -211,112 +271,61 @@ export const ResumeSection = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${language === 'de' ? 'Vorschau' : 'View'}: ${label}`}
-                  className="h-10 w-10 rounded-lg border border-ink/20 hover:bg-ink/10 text-ink flex items-center justify-center transition-colors"
+                  className="h-12 w-12 rounded-md btn-secondary flex items-center justify-center"
                 >
-                  <Eye size={15} />
+                  <Eye size={18} />
                 </a>
               </div>
             ))}
           </div>
-        </motion.div>
-
-        {/* Tab Selection */}
-        <div className="flex flex-wrap gap-2 mb-5 text-xs">
-          <button
-            onClick={() => setActiveTab('experience')}
-            className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              activeTab === 'experience'
-                ? 'bg-ink text-paper font-semibold'
-                : 'bg-raised border border-ink/35 text-ink-soft hover:text-ink'
-            }`}
-          >
-            {t('resume.tab.exp')} ({experiences.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('education')}
-            className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              activeTab === 'education'
-                ? 'bg-ink text-paper font-semibold'
-                : 'bg-raised border border-ink/35 text-ink-soft hover:text-ink'
-            }`}
-          >
-            {t('resume.tab.edu')} ({education.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('certifications')}
-            className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              activeTab === 'certifications'
-                ? 'bg-ink text-paper font-semibold'
-                : 'bg-raised border border-ink/35 text-ink-soft hover:text-ink'
-            }`}
-          >
-            {t('resume.tab.cert')} ({certifications.length})
-          </button>
         </div>
 
-        {/* Tab 1: one row per job; opening a row shows the details */}
-        {activeTab === 'experience' && (
-          <div className="panel rounded-xl divide-y divide-ink/15">
-            {experiences.map(({ de, ...en }) => (language === 'de' ? { ...en, ...de } : en)).map((exp, index) => (
-              <details key={exp.period} open={index === 0} className="group">
-                <summary className="flex items-start gap-4 p-4 sm:px-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <span className="flex-1 min-w-0 grid gap-x-6 gap-y-1 md:grid-cols-[1fr_auto]">
-                    <span>
-                      <span className="block text-base font-bold text-ink leading-snug">{exp.role}</span>
-                      <span className="block text-sm text-ink-soft">{exp.company}, {exp.location}</span>
-                    </span>
-                    <span className="text-sm text-ink-soft md:text-right">
-                      <span className="block">{exp.period}</span>
-                      <span className="hidden md:block">{exp.type}</span>
-                    </span>
-                  </span>
-                  <ChevronDown size={18} className="mt-0.5 shrink-0 text-ink-soft transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
-                </summary>
-
-                <div className="px-4 sm:px-5 pb-5">
-                  <p className="text-sm text-ink leading-relaxed max-w-3xl">{exp.summary}</p>
-                  <ul className="mt-3 grid gap-x-8 gap-y-2 md:grid-cols-2">
-                    {exp.highlights.map((item) => (
-                      <li key={item} className="text-sm text-ink-soft flex items-start gap-2">
-                        <CheckCircle2 size={14} className="text-ink shrink-0 mt-[3px]" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-3 text-sm font-semibold text-ink">{exp.tech.join(' · ')}</p>
-                </div>
-              </details>
+        <div className="min-w-0">
+          <div role="group" aria-label={`${t('resume.title1')} ${t('resume.title2')}`} className="mb-9 flex flex-wrap gap-x-7 gap-y-1">
+            {tabs.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={activeTab === id}
+                onClick={() => setActiveTab(id)}
+                className={`relative py-2.5 text-base font-bold transition-colors ${activeTab === id ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
+              >
+                {label}
+                {activeTab === id && (
+                  <motion.span layoutId="resume-tab" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] bg-role-bright" transition={{ type: 'spring', duration: 0.4, bounce: 0.1 }} />
+                )}
+              </button>
             ))}
           </div>
-        )}
 
-        {/* Tab 2: Education List */}
-        {activeTab === 'education' && (
-          <ul className="panel rounded-xl divide-y divide-ink/15">
-            {education.map((edu) => (
-              <li key={edu.degree} className="p-4 sm:px-5 grid gap-x-6 gap-y-1 md:grid-cols-[1fr_auto]">
-                <div>
-                  <h3 className="text-base font-bold text-ink leading-snug">{edu.degree}</h3>
-                  <p className="text-sm text-ink-soft">{edu.institution}, {edu.location}</p>
-                  <p className="text-sm text-ink-soft">{edu.highlight}</p>
-                </div>
-                <div className="text-sm text-ink-soft md:text-right">
-                  <p>{edu.period}</p>
-                  <p className="font-semibold text-ink">{edu.score}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+          <motion.div key={activeTab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+            {activeTab === 'experience' && <ExperienceTimeline />}
 
-        {/* Tab 3: Certifications */}
-        {activeTab === 'certifications' && (
-          <ul className="panel p-5 rounded-xl grid gap-x-8 gap-y-3 md:grid-cols-2 text-sm text-ink">
-            {certifications.map((cert) => (
-              <li key={cert}>{cert}</li>
-            ))}
-          </ul>
-        )}
+            {activeTab === 'education' && (
+              <ul className="space-y-7">
+                {education.map((edu) => (
+                  <li key={edu.degree} className="grid gap-x-8 gap-y-1 sm:grid-cols-[1fr_auto]">
+                    <div>
+                      <h3 className="text-xl font-bold leading-snug text-ink">{edu.degree}</h3>
+                      <p className="mt-1 text-base text-ink-soft">{edu.institution}, {edu.location}</p>
+                      <p className="text-base text-ink-soft">{edu.highlight}</p>
+                    </div>
+                    <div className="text-base text-ink-soft sm:text-right">
+                      <p className="font-bold text-role-bright">{edu.score}</p>
+                      <p>{edu.period}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {activeTab === 'certifications' && (
+              <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2 text-base leading-snug text-ink">
+                {certifications.map((cert) => <li key={cert}>{cert}</li>)}
+              </ul>
+            )}
+          </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -48,7 +48,9 @@ const Index = () => {
       if (totalHeight > 0) {
         setScrollProgress((window.scrollY / totalHeight) * 100);
       }
-      setShowFloatingActions(window.scrollY > 400);
+      // Out of the way once the contact form comes up, so they never cover it
+      const contactTop = document.getElementById('contact')?.getBoundingClientRect().top ?? Infinity;
+      setShowFloatingActions(window.scrollY > 400 && contactTop > window.innerHeight * 0.7);
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {

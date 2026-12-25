@@ -59,14 +59,12 @@ const translations: Record<Language, Record<string, string>> = {
     'research.tag': '02 // RESEARCH & HONORS',
     'research.title1': 'Publications &',
     'research.title2': 'Honors',
-    'research.peer': 'Peer-Reviewed Publications',
     'research.honors': 'Honors & Hackathon Recognitions',
 
     // Projects
     'projects.tag': '03 // FEATURED PROJECTS',
     'projects.title1': 'Curated',
     'projects.title2': 'Systems',
-    'projects.desc': 'Practical AI applications, multi-agent reasoning sandboxes, and production backend services.',
     'projects.btn.live': 'Live',
 
     // Skills
@@ -88,25 +86,6 @@ const translations: Record<Language, Record<string, string>> = {
     'contact.title1': 'Get in',
     'contact.title2': 'Touch',
     'contact.desc': 'Open for technical software engineering roles, research collaborations, or intelligent systems development.',
-    'contact.form.title': 'Direct Message',
-    'contact.form.sub': 'Transmissions delivered straight to active inbox',
-    'contact.form.name': 'Name *',
-    'contact.form.email': 'Email *',
-    'contact.form.subject': 'Subject',
-    'contact.form.message': 'Message *',
-    'contact.form.submit': 'Send Message',
-    'contact.form.submitting': 'Transmitting via SMTP...',
-    'contact.success.title': 'Transmission Confirmed',
-    'contact.success.sub': 'Your email has been dispatched via Google SMTP directly to Richard Biju Melath.',
-    'contact.success.sub.relay': 'Your message was accepted by the FormSubmit relay and is being forwarded to Richard Biju Melath.',
-    'contact.success.ticket': 'Dispatch ID',
-    'contact.success.recipient': 'Recipient',
-    'contact.success.time': 'Timestamp',
-    'contact.success.status': 'Status',
-    'contact.success.delivered': 'Delivered via Google SMTP (250 OK)',
-    'contact.success.delivered.relay': 'Accepted by FormSubmit relay',
-    'contact.error.title': 'Message Not Sent',
-    'contact.success.reset': 'Send Another Message',
 
     // Visiting Card
     'card.modal.title': 'DIGITAL vCard',
@@ -167,14 +146,12 @@ const translations: Record<Language, Record<string, string>> = {
     'research.tag': '02 // FORSCHUNG & AUSZEICHNUNGEN',
     'research.title1': 'Publikationen &',
     'research.title2': 'Erfolge',
-    'research.peer': 'Begutachtete Publikationen (Peer-Reviewed)',
     'research.honors': 'Auszeichnungen & Hackathon-Erfolge',
 
     // Projects
     'projects.tag': '03 // AUSGEWÄHLTE PROJEKTE',
     'projects.title1': 'Entwickelte',
     'projects.title2': 'Systeme',
-    'projects.desc': 'Praktische KI-Anwendungen, Multi-Agenten-Reasoning-Systeme und produktive Backend-Dienste.',
     'projects.btn.live': 'Live-Demo',
 
     // Skills
@@ -196,25 +173,6 @@ const translations: Record<Language, Record<string, string>> = {
     'contact.title1': 'Kontakt',
     'contact.title2': 'Aufnehmen',
     'contact.desc': 'Offen für Software-Engineering-Positionen, Forschungskooperationen und KI-Systementwicklung.',
-    'contact.form.title': 'Direkte Nachricht',
-    'contact.form.sub': 'Nachrichten werden direkt an das aktive Postfach übermittelt',
-    'contact.form.name': 'Name *',
-    'contact.form.email': 'E-Mail-Adresse *',
-    'contact.form.subject': 'Betreff',
-    'contact.form.message': 'Nachricht *',
-    'contact.form.submit': 'Nachricht senden',
-    'contact.form.submitting': 'Wird über SMTP gesendet...',
-    'contact.success.title': 'Nachricht Übermittelt',
-    'contact.success.sub': 'Ihre E-Mail wurde über Google SMTP direkt an Richard Biju Melath zugestellt.',
-    'contact.success.sub.relay': 'Ihre Nachricht wurde vom FormSubmit-Relay angenommen und wird an Richard Biju Melath weitergeleitet.',
-    'contact.success.ticket': 'Übermittlungs-ID',
-    'contact.success.recipient': 'Empfänger',
-    'contact.success.time': 'Zeitstempel',
-    'contact.success.status': 'Status',
-    'contact.success.delivered': 'Erfolgreich zugestellt via Google SMTP (250 OK)',
-    'contact.success.delivered.relay': 'Vom FormSubmit-Relay angenommen',
-    'contact.error.title': 'Nachricht nicht gesendet',
-    'contact.success.reset': 'Weitere Nachricht senden',
 
     // Visiting Card
     'card.modal.title': 'DIGITALE VISITENKARTE',

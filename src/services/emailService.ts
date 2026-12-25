@@ -5,100 +5,66 @@ export interface ContactFormData {
   message: string;
 }
 
-export interface EmailDispatchResponse {
-  success: boolean;
-  provider: 'google_smtp' | 'formsubmit_fallback';
-  messageId?: string;
-  recipient: string;
-  timestamp: string;
-  ticketId: string;
-  error?: string;
+/** 'invalid' = the visitor can correct it, 'busy' = too many tries, 'failed' = nothing got through */
+export type ContactErrorKind = 'invalid' | 'busy' | 'failed';
+
+export class ContactError extends Error {
+  constructor(readonly kind: ContactErrorKind) {
+    super(`Contact form: ${kind}`);
+  }
 }
 
-// Problems the visitor has to resolve; the fallback must not be used to get around them
-const VISITOR_ERROR_STATUSES = [400, 403, 429];
+const RELAY_URL = 'https://formsubmit.co/ajax/richardbmelath@gmail.com';
 
-export async function sendContactEmail(data: ContactFormData): Promise<EmailDispatchResponse> {
-  const ticketId = `TX-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-  const nowIso = new Date().toISOString();
-  const primaryRecipient = 'richardbmelath@gmail.com';
+const postJson = (url: string, body: unknown) =>
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(body),
+  });
 
-  // 1. Try primary SMTP endpoint (/api/send-email)
-  let visitorError: string | null = null;
+/** Sends through the site's own mail server. Returns false when that server is down or not set up. */
+async function sendDirect(data: ContactFormData): Promise<boolean> {
+  let response: Response;
   try {
-    const response = await fetch('/api/send-email', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        ...data,
-        ticketId,
-      }),
-    });
-
-    if (response.ok) {
-      const json = await response.json();
-      if (json.success) {
-        return {
-          success: true,
-          provider: 'google_smtp',
-          messageId: json.messageId,
-          recipient: json.recipient || primaryRecipient,
-          timestamp: json.timestamp || nowIso,
-          ticketId,
-        };
-      }
-    } else if (VISITOR_ERROR_STATUSES.includes(response.status)) {
-      const json = await response.json();
-      visitorError = json.error || 'Your message could not be sent.';
-    } else {
-      console.warn(`SMTP endpoint failed with status ${response.status}, using fallback.`);
-    }
+    response = await postJson('/api/send-email', data);
   } catch (err) {
-    console.warn('SMTP endpoint unavailable, using fallback:', err);
+    console.warn('Mail endpoint unavailable, using the relay:', err);
+    return false;
   }
 
-  if (visitorError) throw new Error(visitorError);
+  // Problems the visitor has to resolve; the relay must not be used to get around them
+  if (response.status === 400) throw new ContactError('invalid');
+  if (response.status === 403) throw new ContactError('failed');
+  if (response.status === 429) throw new ContactError('busy');
 
-  // 2. Fallback to FormSubmit AJAX (uses SMTP mailer to forward to richardbmelath@gmail.com)
-  // Used on static hosting, or when the SMTP endpoint is down or not configured
+  const json = await response.json().catch(() => null);
+  return response.ok && json?.success === true;
+}
+
+/** Backup for when the mail server cannot be used. */
+async function sendViaRelay(data: ContactFormData): Promise<boolean> {
   try {
-    const fallbackRes = await fetch(`https://formsubmit.co/ajax/${primaryRecipient}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        name: data.name,
-        email: data.email,
-        _subject: `[Portfolio Dispatch ${ticketId}] ${data.subject || 'New Message'} from ${data.name}`,
-        message: data.message,
-        ticketId,
-        _template: 'table',
-        _captcha: 'false',
-      }),
+    const response = await postJson(RELAY_URL, {
+      name: data.name,
+      email: data.email,
+      _subject: `[Portfolio] ${data.subject || 'New message'} from ${data.name}`,
+      message: data.message,
+      _template: 'table',
+      _captcha: 'false',
     });
-
     // FormSubmit answers 200 with success "false" when it has not accepted the message
-    const fallbackJson = await fallbackRes.json();
-    if (fallbackRes.ok && String(fallbackJson.success) === 'true') {
-      return {
-        success: true,
-        provider: 'formsubmit_fallback',
-        recipient: primaryRecipient,
-        timestamp: nowIso,
-        ticketId,
-      };
-    }
-    console.error('Fallback email delivery rejected:', fallbackJson.message);
-  } catch (fallbackErr) {
-    console.error('Fallback email delivery error:', fallbackErr);
+    const json = await response.json();
+    return response.ok && String(json.success) === 'true';
+  } catch (err) {
+    console.error('Mail relay error:', err);
+    return false;
   }
+}
 
-  throw new Error(
-    `Your message could not be delivered. Please write directly to ${primaryRecipient}`
-  );
+/** Resolves once the message has been accepted, otherwise throws a ContactError. */
+export async function sendContactEmail(data: ContactFormData): Promise<void> {
+  if (await sendDirect(data)) return;
+  if (await sendViaRelay(data)) return;
+  throw new ContactError('failed');
 }

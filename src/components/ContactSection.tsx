@@ -1,417 +1,226 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Send, Copy, Check, Clock, ShieldCheck, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
-import { toast } from 'sonner';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, Copy, Loader2, Send } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import { sendContactEmail, EmailDispatchResponse } from '@/services/emailService';
+import { ContactError, sendContactEmail, type ContactErrorKind } from '@/services/emailService';
+import { SectionHeading } from './SectionHeading';
+
+const EMAIL = 'richardbmelath@gmail.com';
+const EMAIL_PATTERN = /^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]+$/;
+const EMPTY = { name: '', email: '', subject: '', message: '' };
+const ease = [0.23, 1, 0.32, 1] as const;
+
+type Field = keyof typeof EMPTY;
+
+const copy = {
+  en: {
+    name: 'Your name',
+    email: 'Your email',
+    subject: 'Subject',
+    optional: 'optional',
+    message: 'Message',
+    placeholder: 'What are you working on, and how can I help?',
+    send: 'Send message',
+    sending: 'Sending',
+    missing: { name: 'Please enter your name.', email: 'Please enter a valid email address.', message: 'Please write a short message.' },
+    errors: {
+      invalid: 'Something in the form was not accepted. Please check your email address and message.',
+      busy: 'Too many messages in a short time. Please try again in a few minutes.',
+      failed: 'Your message could not be sent. It is still here, so you can try again or email me directly.',
+    } satisfies Record<ContactErrorKind, string>,
+    sentTitle: 'Message sent',
+    sentText: (name: string, email: string) => `Thank you, ${name}. I will reply to ${email}.`,
+    again: 'Write another message',
+    copyEmail: 'Copy email address',
+    copied: 'Copied',
+    place: 'Trier, Germany',
+    localTime: 'local time',
+  },
+  de: {
+    name: 'Ihr Name',
+    email: 'Ihre E-Mail-Adresse',
+    subject: 'Betreff',
+    optional: 'optional',
+    message: 'Nachricht',
+    placeholder: 'Woran arbeiten Sie, und wie kann ich helfen?',
+    send: 'Nachricht senden',
+    sending: 'Wird gesendet',
+    missing: { name: 'Bitte geben Sie Ihren Namen ein.', email: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.', message: 'Bitte schreiben Sie eine kurze Nachricht.' },
+    errors: {
+      invalid: 'Das Formular wurde nicht angenommen. Bitte prüfen Sie E-Mail-Adresse und Nachricht.',
+      busy: 'Zu viele Nachrichten in kurzer Zeit. Bitte versuchen Sie es in ein paar Minuten erneut.',
+      failed: 'Ihre Nachricht konnte nicht gesendet werden. Der Text ist noch da: Versuchen Sie es erneut oder schreiben Sie mir direkt.',
+    } satisfies Record<ContactErrorKind, string>,
+    sentTitle: 'Nachricht gesendet',
+    sentText: (name: string, email: string) => `Vielen Dank, ${name}. Ich antworte an ${email}.`,
+    again: 'Weitere Nachricht schreiben',
+    copyEmail: 'E-Mail-Adresse kopieren',
+    copied: 'Kopiert',
+    place: 'Trier, Deutschland',
+    localTime: 'Ortszeit',
+  },
+};
+
+const LocalTime = () => {
+  const { language } = useLanguage();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10_000);
+    return () => clearInterval(timer);
+  }, []);
+  const time = new Intl.DateTimeFormat(language === 'de' ? 'de-DE' : 'en-GB', {
+    timeZone: 'Europe/Berlin',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(now);
+  return <>{copy[language].place}, {time} {copy[language].localTime}</>;
+};
 
 export const ContactSection = () => {
   const { t, language } = useLanguage();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [currentTime, setCurrentTime] = useState('');
-  const [sentReceipt, setSentReceipt] = useState<EmailDispatchResponse | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
+  const text = copy[language];
+  const [form, setForm] = useState(EMPTY);
+  const [invalid, setInvalid] = useState<Partial<Record<Field, boolean>>>({});
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [error, setError] = useState<ContactErrorKind | null>(null);
+  const [copied, setCopied] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const primaryEmail = 'richardbmelath@gmail.com';
-  const sentViaRelay = sentReceipt?.provider === 'formsubmit_fallback';
-
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      const options: Intl.DateTimeFormatOptions = {
-        timeZone: 'Europe/Berlin',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      };
-      setCurrentTime(new Intl.DateTimeFormat(language === 'de' ? 'de-DE' : 'en-GB', options).format(now));
-    };
-
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, [language]);
-
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedEmail(true);
-    toast.success('Email copied to clipboard!');
-    setTimeout(() => setCopiedEmail(false), 2000);
+  const change = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const field = e.target.name as Field;
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    setInvalid((prev) => ({ ...prev, [field]: false }));
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked: the address stays visible and selectable
+    }
   };
 
-  const handleReset = () => {
-    setSentReceipt(null);
-    setErrorMessage(null);
-    setFormData({ name: '', email: '', subject: '', message: '' });
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'sending') return;
 
-    const { name, email, subject, message } = formData;
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      toast.error('Please complete all required fields.');
+    const data = { name: form.name.trim(), email: form.email.trim(), subject: form.subject.trim(), message: form.message.trim() };
+    const problems = { name: !data.name, email: !EMAIL_PATTERN.test(data.email), message: !data.message };
+    setInvalid(problems);
+    const first = (['name', 'email', 'message'] as const).find((field) => problems[field]);
+    if (first) {
+      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
 
-    setIsSubmitting(true);
-    setErrorMessage(null);
-
+    setStatus('sending');
+    setError(null);
     try {
-      const receipt = await sendContactEmail({
-        name: name.trim(),
-        email: email.trim(),
-        subject: subject.trim(),
-        message: message.trim(),
-      });
-
-      setSentReceipt(receipt);
-      toast.success('Transmission confirmed! Your message was sent to Richard Biju Melath.');
+      await sendContactEmail(data);
+      setStatus('sent');
     } catch (err) {
-      console.error('Contact form error:', err);
-      const msg = err instanceof Error ? err.message : 'Your message could not be sent.';
-      setErrorMessage(msg);
-      toast.error(msg);
-    } finally {
-      setIsSubmitting(false);
+      setError(err instanceof ContactError ? err.kind : 'failed');
+      setStatus('idle');
     }
   };
 
+  const reset = () => {
+    setForm(EMPTY);
+    setInvalid({});
+    setError(null);
+    setStatus('idle');
+  };
+
+  const fieldProps = (field: Field) => ({
+    id: `contact-${field}`,
+    name: field,
+    value: form[field],
+    onChange: change,
+    className: 'field',
+    'aria-invalid': invalid[field] || undefined,
+    'aria-describedby': invalid[field] ? `contact-${field}-error` : undefined,
+  });
+
+  const problem = (field: 'name' | 'email' | 'message') =>
+    invalid[field] && <p id={`contact-${field}-error`} className="mt-1.5 text-sm font-semibold text-[#ffa3a3]">{text.missing[field]}</p>;
+
   return (
-    <section id="contact" className="py-14 px-4 sm:px-6 relative scene">
-      <div className="mx-auto max-w-6xl relative">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="max-w-2xl mb-8"
-        >
-          <h2 className="text-4xl sm:text-5xl md:text-6xl leading-[0.9] font-display text-ink uppercase">
-            {t('contact.title1')} <span>{t('contact.title2')}</span>
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-ink-soft leading-relaxed font-sans">
-            {t('contact.desc')}
-          </p>
-        </motion.div>
+    <section id="contact" className="scene relative !bg-role px-4 sm:px-6 py-16 lg:py-24 text-white transition-colors duration-500">
+      <div className="mx-auto max-w-6xl grid gap-10 lg:gap-16 lg:grid-cols-[1fr_1.1fr] items-center">
+        <div>
+          <SectionHeading className="!text-6xl sm:!text-7xl lg:!text-8xl">{`${t('contact.title1')} ${t('contact.title2')}`}</SectionHeading>
+          <p className="mt-5 max-w-[40ch] text-lg leading-relaxed">{t('contact.desc')}</p>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
-          {/* Left Column: Direct Info (5 cols) */}
-          <motion.div
-            initial={{ opacity: 0, x: -15 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4 }}
-            viewport={{ once: true }}
-            className="lg:col-span-5 space-y-4"
-          >
-            {/* Direct Contact Card */}
-            <div className="panel p-5 sm:p-6 rounded-xl space-y-3">
-              <div>
-                <h3 className="text-base font-bold text-ink">
-                  Richard Biju Melath
-                </h3>
-                <p className="text-xs text-ink-soft mt-0.5">
-                  AI & Software Developer • Data Science
-                </p>
-              </div>
-
-              {/* Email */}
-              <div className="p-3 rounded-lg bg-ink/[0.06] border border-ink/15 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-xs uppercase text-ink-soft">Email</div>
-                  <a
-                    href={`mailto:${primaryEmail}`}
-                    className="text-xs font-semibold text-ink hover:underline truncate block"
-                  >
-                    {primaryEmail}
-                  </a>
-                </div>
-                <button
-                  onClick={() => copyToClipboard(primaryEmail)}
-                  className="p-1.5 rounded-md bg-ink/[0.06] hover:bg-ink/15 text-ink hover:text-ink transition-colors shrink-0 cursor-pointer"
-                  title="Copy email"
-                >
-                  {copiedEmail ? <Check size={12} className="text-ink" /> : <Copy size={12} />}
-                </button>
-              </div>
-
-              {/* Phone */}
-              <div className="p-3 rounded-lg bg-ink/[0.06] border border-ink/15 flex items-center justify-between">
-                <div>
-                  <div className="text-xs uppercase text-ink-soft">{language === 'de' ? 'Mobil' : 'Mobile'}</div>
-                  <a
-                    href="tel:+4915510975729"
-                    className="text-xs font-semibold text-ink hover:underline"
-                  >
-                    +49 155 10975729
-                  </a>
-                </div>
-                <a
-                  href="https://wa.me/4915510975729"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-ink-soft hover:text-ink px-2 py-1 rounded bg-ink/[0.06] hover:bg-ink/15 transition-colors"
-                >
-                  WhatsApp
-                </a>
-              </div>
-
-              {/* Location & Time */}
-              <div className="p-3 rounded-lg bg-ink/[0.06] border border-ink/15 space-y-1">
-                <div className="text-xs uppercase text-ink-soft">Location</div>
-                <div className="text-xs text-ink font-sans">
-                  {language === 'de' ? 'Trier, Deutschland' : 'Trier, Germany'}
-                </div>
-                <div className="text-xs text-ink-soft pt-1 flex items-center gap-1">
-                  <Clock size={11} />
-                  <span>{language === 'de' ? 'Ortszeit' : 'Local time'}: {currentTime || '…'}</span>
-                </div>
-              </div>
-            </div>
-
-          </motion.div>
-
-          {/* Right Column: Transmission Form (7 cols) */}
-          <motion.div
-            initial={{ opacity: 0, x: 15 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4 }}
-            viewport={{ once: true }}
-            className="lg:col-span-7"
-          >
-            <div className="panel p-5 sm:p-6 rounded-xl relative">
-              {sentReceipt ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.35 }}
-                  className="py-3 space-y-5"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="relative flex items-center justify-center shrink-0 mt-0.5">
-                      <span className="animate-ping absolute inline-flex h-10 w-10 rounded-full bg-emerald-400 opacity-25" />
-                      <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-300">
-                        <CheckCircle2 size={20} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/20 text-emerald-300 text-xs font-medium mb-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        <span>{sentViaRelay ? 'FORMSUBMIT RELAY // ACCEPTED' : 'SMTP 250 OK // INBOX DISPATCHED'}</span>
-                      </div>
-                      <h3 className="text-base sm:text-lg font-bold text-ink ">
-                        {t('contact.success.title')}
-                      </h3>
-                      <p className="text-sm text-ink-soft mt-1 font-sans leading-relaxed">
-                        {t(sentViaRelay ? 'contact.success.sub.relay' : 'contact.success.sub')}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Telemetry Receipt Box */}
-                  <div className="p-4 rounded-xl bg-ink/[0.06] border border-ink/15 space-y-2.5 text-xs ">
-                    <div className="flex items-center justify-between pb-2 border-b border-ink/15 text-xs">
-                      <span className="text-ink-soft uppercase">
-                        {t('contact.success.status')}:
-                      </span>
-                      <span className="text-emerald-300 font-semibold flex items-center gap-1">
-                        <Check size={12} />
-                        {t(sentViaRelay ? 'contact.success.delivered.relay' : 'contact.success.delivered')}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-ink-soft uppercase">
-                        {t('contact.success.recipient')}:
-                      </span>
-                      <span className="text-ink font-medium truncate max-w-[220px]">
-                        {sentReceipt.recipient}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-ink-soft uppercase">
-                        {t('contact.success.ticket')}:
-                      </span>
-                      <span className="text-ink font-medium">
-                        {sentReceipt.ticketId}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-ink-soft uppercase">
-                        Gateway Protocol:
-                      </span>
-                      <span className="text-ink">
-                        {sentViaRelay ? 'FormSubmit (formsubmit.co)' : 'Google SMTP (smtp.gmail.com)'}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-ink-soft uppercase">
-                        {t('contact.success.time')}:
-                      </span>
-                      <span className="text-ink-soft">
-                        {new Date(sentReceipt.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Reset Action */}
-                  <div className="pt-1">
-                    <button
-                      onClick={handleReset}
-                      className="w-full h-10 rounded-lg btn-primary font-semibold text-xs uppercase flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <RefreshCw size={13} />
-                      <span>{t('contact.success.reset')}</span>
-                    </button>
-                  </div>
-                </motion.div>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      <h3 className="text-sm sm:text-base font-bold text-ink">{t('contact.form.title')}</h3>
-                      <p className="text-xs text-ink-soft mt-0.5">
-                        {t('contact.form.sub')}
-                      </p>
-                    </div>
-                    <div className="w-7 h-7 rounded-md bg-ink/[0.06] flex items-center justify-center text-ink">
-                      <Send size={13} />
-                    </div>
-                  </div>
-
-                  {errorMessage && (
-                    <div className="mb-4 p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-ink flex items-start gap-2.5">
-                      <AlertCircle size={16} className="text-amber-300 shrink-0 mt-0.5" />
-                      <div className="space-y-1">
-                        <div className="text-amber-300 font-semibold text-xs">
-                          {t('contact.error.title')}
-                        </div>
-                        <div className="text-sm text-ink font-sans leading-relaxed">
-                          {errorMessage}
-                        </div>
-                        <div className="text-xs text-ink-soft pt-1 ">
-                          Direct email channel: <a href={`mailto:${primaryEmail}`} className="text-ink underline">{primaryEmail}</a>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <form onSubmit={handleSubmit} className="space-y-3">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs uppercase text-ink-soft mb-1">
-                          {t('contact.form.name')}
-                        </label>
-                        <input
-                          name="name"
-                          required
-                          value={formData.name}
-                          onChange={handleInputChange}
-                          placeholder="Your name"
-                          className="w-full bg-raised border border-ink/35 focus:border-ink rounded-lg px-3 py-2 text-xs text-ink placeholder-ink-soft transition-colors"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs uppercase text-ink-soft mb-1">
-                          {t('contact.form.email')}
-                        </label>
-                        <input
-                          name="email"
-                          type="email"
-                          required
-                          value={formData.email}
-                          onChange={handleInputChange}
-                          placeholder="your.email@domain.com"
-                          className="w-full bg-raised border border-ink/35 focus:border-ink rounded-lg px-3 py-2 text-xs text-ink placeholder-ink-soft transition-colors"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs uppercase text-ink-soft mb-1">
-                        {t('contact.form.subject')}
-                      </label>
-                      <input
-                        name="subject"
-                        value={formData.subject}
-                        onChange={handleInputChange}
-                        placeholder="e.g. Software Role / AI Consulting / Research"
-                        className="w-full bg-raised border border-ink/35 focus:border-ink rounded-lg px-3 py-2 text-xs text-ink placeholder-ink-soft transition-colors"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs uppercase text-ink-soft mb-1">
-                        {t('contact.form.message')}
-                      </label>
-                      <textarea
-                        name="message"
-                        required
-                        rows={3}
-                        value={formData.message}
-                        onChange={handleInputChange}
-                        placeholder="Provide details about your project, team, or opportunity..."
-                        className="w-full bg-raised border border-ink/35 focus:border-ink rounded-lg px-3 py-2 text-xs text-ink placeholder-ink-soft transition-colors resize-none font-sans"
-                      />
-                    </div>
-
-                    <div className="pt-1">
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="w-full h-10 rounded-lg btn-primary font-semibold text-xs uppercase flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity }}>
-                              <RefreshCw size={13} />
-                            </motion.div>
-                            <span>{t('contact.form.submitting')}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Send size={13} />
-                            <span>{t('contact.form.submit')}</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </form>
-                </>
-              )}
-
-              <div className="mt-4 pt-2.5 border-t border-ink/15 flex items-center justify-between text-xs text-ink-soft">
-                <span className="flex items-center gap-1">
-                  <ShieldCheck size={11} className="text-ink" />
-                  Google SMTP Encrypted Gateway
-                </span>
-                <span>Response Target: &lt; 24h</span>
-              </div>
-            </div>
-          </motion.div>
+          <address className="mt-8 not-italic space-y-3 text-lg sm:text-xl font-bold">
+            <p className="flex items-center gap-2">
+              <a href={`mailto:${EMAIL}`} className="py-1 underline-offset-4 hover:underline">{EMAIL}</a>
+              <button type="button" onClick={copyEmail} aria-label={copied ? text.copied : text.copyEmail} className="h-11 w-11 grid place-items-center rounded-md hover:bg-black/20 press">
+                {copied ? <Check size={18} /> : <Copy size={18} />}
+              </button>
+            </p>
+            <p className="flex flex-wrap items-center gap-x-6 gap-y-1">
+              <a href="tel:+4915510975729" className="py-1 underline-offset-4 hover:underline">+49 155 10975729</a>
+              <a href="https://wa.me/4915510975729" target="_blank" rel="noopener noreferrer" className="py-1 underline underline-offset-4">WhatsApp</a>
+            </p>
+            <p className="text-base font-normal"><LocalTime /></p>
+          </address>
         </div>
-      </div>
 
-      <iframe name="hidden_iframe" style={{ display: 'none' }} title="hidden_submission_frame" />
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+          transition={{ duration: 0.7, ease }}
+          className="rounded-2xl bg-paper text-ink p-5 sm:p-8 lg:min-h-[32rem] flex flex-col justify-center"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            {status === 'sent' ? (
+              <motion.div key="sent" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="py-6">
+                <svg viewBox="0 0 96 96" className="w-24 h-24" aria-hidden="true">
+                  <motion.circle cx="48" cy="48" r="46" fill="rgb(var(--role))" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', duration: 0.6, bounce: 0.25 }} />
+                  <motion.path d="M28 50 L42 64 L69 35" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, delay: 0.3, ease }} />
+                </svg>
+                <h3 className="mt-6 font-display text-5xl leading-none">{text.sentTitle}</h3>
+                <p className="mt-3 text-lg leading-relaxed text-ink-soft break-words">{text.sentText(form.name.trim(), form.email.trim())}</p>
+                <button type="button" onClick={reset} className="mt-7 h-12 px-5 rounded-md btn-secondary">{text.again}</button>
+              </motion.div>
+            ) : (
+              <motion.form key="form" ref={formRef} onSubmit={submit} noValidate initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.2 }} className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="contact-name" className="mb-2 block font-bold">{text.name}</label>
+                  <input {...fieldProps('name')} autoComplete="name" maxLength={100} />
+                  {problem('name')}
+                </div>
+                <div>
+                  <label htmlFor="contact-email" className="mb-2 block font-bold">{text.email}</label>
+                  <input {...fieldProps('email')} type="email" autoComplete="email" maxLength={254} />
+                  {problem('email')}
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="contact-subject" className="mb-2 block font-bold">
+                    {text.subject} <span className="font-normal text-ink-soft">({text.optional})</span>
+                  </label>
+                  <input {...fieldProps('subject')} maxLength={200} />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="contact-message" className="mb-2 block font-bold">{text.message}</label>
+                  <textarea {...fieldProps('message')} rows={5} maxLength={5000} placeholder={text.placeholder} className="field resize-y min-h-[8rem]" />
+                  {problem('message')}
+                </div>
+
+                {error && <p role="alert" className="sm:col-span-2 rounded-md bg-[#4a1d22] p-4 leading-relaxed text-white">{text.errors[error]}</p>}
+
+                <button type="submit" disabled={status === 'sending'} className="sm:col-span-2 h-14 rounded-md btn-primary text-lg flex items-center justify-center gap-2.5 disabled:cursor-wait">
+                  {status === 'sending' ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <Send size={19} aria-hidden="true" />}
+                  {status === 'sending' ? text.sending : text.send}
+                </button>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </div>
     </section>
   );
 };

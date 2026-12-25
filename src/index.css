@@ -130,18 +130,43 @@
     background: rgb(var(--paper));
   }
 
-  .scene::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    right: -12%;
-    width: 46%;
-    height: 34rem;
-    pointer-events: none;
-    background: linear-gradient(200deg, rgb(var(--role) / 0.5), transparent 68%);
-    clip-path: polygon(42% 0, 100% 0, 72% 100%, 0 100%);
+  .open-light { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: #34d399; }
+
+  /* Skills: one wire through four nodes. Vertical on phones, horizontal on large screens. */
+  .skill-line { position: absolute; left: 27px; top: 1rem; bottom: 1rem; width: 2px; background: rgb(var(--ink) / 0.2); overflow: hidden; }
+  .skill-pulse { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 72%, rgb(var(--role-bright)) 99%, transparent); transform: translateY(-100%); }
+  .skill-node { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: #26262e; color: rgb(var(--ink)); }
+
+  @media (min-width: 1024px) {
+    .skill-line { left: 0; right: 0; top: 27px; bottom: auto; width: auto; height: 2px; }
+    .skill-pulse { background: linear-gradient(90deg, transparent 80%, rgb(var(--role-bright)) 99%, transparent); transform: translateX(-100%); }
+    .skill-node { position: relative; }
   }
+
+  .project-rail { scrollbar-width: none; }
+  .project-rail::-webkit-scrollbar { display: none; }
+
+  .arm-shoulder { transform-origin: 240px 234px; }
+  .arm-elbow { transform-origin: 240px 124px; }
+  .leaf-scan { transform: translateX(300px); }
+
+  /* Contact: the spotlight colour fills the whole stage */
+  .field {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(var(--ink) / 0.28);
+    background: rgb(var(--raised));
+    padding: 0.8rem 1rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: rgb(var(--ink));
+    transition: border-color 200ms ease;
+  }
+
+  .field::placeholder { color: rgb(var(--ink-soft)); }
+  .field:hover { border-color: rgb(var(--ink) / 0.5); }
+  .field:focus { border-color: rgb(var(--role-bright)); }
+  .field[aria-invalid='true'] { border-color: #ff8a8a; }
 
   /* ---- Hero poster ---- */
   .hero-stage {
@@ -374,6 +399,17 @@
   to { opacity: 0.55; }
 }
 
+@keyframes arm-swing { from { transform: rotate(-48deg); } to { transform: rotate(40deg); } }
+@keyframes arm-level { from { transform: rotate(48deg); } to { transform: rotate(-40deg); } }
+@keyframes leaf-scan { 0% { transform: translateX(60px); } 60%, 100% { transform: translateX(520px); } }
+@keyframes leaf-mark-1 { 0%, 19% { opacity: 0; } 22%, 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes leaf-mark-2 { 0%, 29% { opacity: 0; } 32%, 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes leaf-mark-3 { 0%, 37% { opacity: 0; } 40%, 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes wire-down { to { transform: translateY(0); } }
+@keyframes wire-across { to { transform: translateX(0); } }
+@keyframes skill-node { 0%, 4% { background: rgb(var(--role)); } 20%, 96% { background: #26262e; } 100% { background: rgb(var(--role)); } }
+@keyframes open-light { from { box-shadow: 0 0 0 0 rgb(52 211 153 / 0.5); } to { box-shadow: 0 0 0 12px rgb(52 211 153 / 0); } }
+
 @media (prefers-reduced-motion: no-preference) {
   .blackout-eyes { animation: snowman-blink 4.5s infinite; }
   .christmas-bulb { animation: christmas-bulb 2.8s ease-in-out infinite; }
@@ -384,8 +420,21 @@
     animation: figure-lights 1.8s ease-in-out infinite alternate;
   }
 
+  .arm-shoulder { animation: arm-swing 5s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+  .arm-elbow { animation: arm-level 5s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+  .leaf-scan { animation: leaf-scan 6s linear infinite; }
+  .leaf-mark { animation: leaf-mark-1 6s linear infinite; }
+  .leaf-mark-2 { animation-name: leaf-mark-2; }
+  .leaf-mark-3 { animation-name: leaf-mark-3; }
+  .skill-pulse { animation: wire-down 6s linear infinite; }
+  .skill-node { animation: skill-node 6s linear infinite; }
+  .open-light { animation: open-light 2.4s ease-out infinite; }
+
+  @media (min-width: 1024px) {
+    .skill-pulse { animation-name: wire-across; }
+  }
+
   .hero-beam,
-  .scene::before,
   .role-swatch {
     transition: background-color 400ms ease, opacity 400ms ease, width 220ms var(--ease-out);
   }

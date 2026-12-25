@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, Github, X, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, ExternalLink, Github, X, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import { SectionHeading } from './SectionHeading';
 
 export interface ProjectItem {
   id: string;
   code: string;
+  /** Short name for the large list */
+  name: string;
   title: string;
   subtitle: string;
   category: 'AI & Multi-Agent' | 'Production & Backends' | 'Web Applications';
@@ -23,6 +26,7 @@ export interface ProjectItem {
 const projects: ProjectItem[] = [
   {
     id: 'courtroom-ai',
+    name: 'AI Courtroom',
     code: 'SYS-01',
     title: 'AI Courtroom Simulation (LegalTech Multi-Agent)',
     subtitle: 'Multi-Agent Autonomous Legal Sandbox & Case Reasoning',
@@ -41,6 +45,7 @@ const projects: ProjectItem[] = [
   },
   {
     id: 'shankarani',
+    name: 'Shankarani',
     code: 'SYS-02',
     title: 'Shankarani – Campus Digital Assistant',
     subtitle: 'Dynamic Web-Scraping & Institutional RAG Assistant',
@@ -59,6 +64,7 @@ const projects: ProjectItem[] = [
   },
   {
     id: 'harithamithram',
+    name: 'HarithaMithram',
     code: 'SYS-03',
     title: 'HarithaMithram AI Sanitation Assistant',
     subtitle: 'Statewide Municipal Civic Bot – Information Kerala Mission',
@@ -76,6 +82,7 @@ const projects: ProjectItem[] = [
   },
   {
     id: 'sustainability',
+    name: 'Sustainability Analyser',
     code: 'SYS-04',
     title: 'Project Sustainability Analyser',
     subtitle: 'IBM Watsonx Environmental Mitigation Platform',
@@ -94,6 +101,7 @@ const projects: ProjectItem[] = [
   },
   {
     id: 'brahma25',
+    name: 'Brahma25 & Prayag24',
     code: 'SYS-05',
     title: 'Brahma25 & Prayag24 Web Experiences',
     subtitle: 'High-Traffic National Festival Platforms',
@@ -114,6 +122,9 @@ const projects: ProjectItem[] = [
 export const ProjectsSection = () => {
   const { t, language } = useLanguage();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [activeId, setActiveId] = useState(projects[0].id);
+  const active = projects.find((p) => p.id === activeId) ?? projects[0];
+  const detailsLabel = language === 'de' ? 'Details ansehen' : 'See the details';
 
   useEffect(() => {
     if (!selectedProject) return;
@@ -125,78 +136,97 @@ export const ProjectsSection = () => {
   }, [selectedProject]);
 
   return (
-    <section id="projects" className="py-14 px-4 sm:px-6 relative scene">
+    <section id="projects" className="scene relative py-16 lg:py-24">
+      <div className="px-4 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="max-w-2xl mb-8"
-        >
-          <h2 className="text-4xl sm:text-5xl md:text-6xl leading-[0.9] font-display text-ink uppercase">
-            {t('projects.title1')} <span>{t('projects.title2')}</span>
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-ink-soft leading-relaxed font-sans">
-            {t('projects.desc')}
-          </p>
-        </motion.div>
+        <SectionHeading>{`${t('projects.title1')} ${t('projects.title2')}`}</SectionHeading>
 
-        {/* Two wide cards, then three. The whole card opens the details. */}
-        <div className="grid grid-cols-1 lg:grid-cols-6 gap-3 sm:gap-5">
-          {projects.map((project, index) => {
-            const wide = index < 2;
-            return (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: index * 0.06 }}
-                viewport={{ once: true }}
-                className={`panel panel-hover rounded-xl overflow-hidden relative grid grid-cols-[7rem_1fr] sm:grid-cols-[15rem_1fr] ${
-                  wide ? 'lg:col-span-3 lg:grid-cols-[13rem_1fr]' : 'lg:col-span-2 lg:grid-cols-1 lg:grid-rows-[10rem_1fr]'
-                }`}
-              >
-                <div className="relative min-h-full bg-paper">
-                  <img src={project.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                </div>
+        {/* Large screens: point at a name and the stage changes */}
+        <div className="mt-10 hidden lg:grid grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] gap-14 items-start">
+          <ul>
+            {projects.map((project) => {
+              const isActive = project.id === active.id;
+              return (
+                <li key={project.id} className="relative">
+                  {isActive && (
+                    <motion.span
+                      layoutId="project-marker"
+                      aria-hidden="true"
+                      className="absolute left-0 top-[18%] h-[64%] w-5 bg-role [clip-path:polygon(45%_0,100%_0,55%_100%,0_100%)]"
+                      transition={{ type: 'spring', duration: 0.45, bounce: 0.12 }}
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActiveId(project.id)}
+                    onFocus={() => setActiveId(project.id)}
+                    onClick={() => setSelectedProject(project)}
+                    className={`block w-full py-3 text-left font-display uppercase text-5xl xl:text-[3.6rem] leading-[0.95] transition-[color,transform] duration-300 ease-out ${
+                      isActive ? 'text-ink translate-x-9' : 'text-ink/40'
+                    }`}
+                  >
+                    {project.name}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
 
-                <div className="p-4 sm:p-5 min-w-0 flex flex-col">
-                  <p className="text-xs font-semibold text-role-bright">{project.badge}</p>
-                  <h3 className="mt-1 text-base font-bold leading-snug text-ink">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProject(project)}
-                      className="text-left after:absolute after:inset-0 after:content-['']"
-                    >
-                      {project.title}
-                    </button>
-                  </h3>
-                  <p className="mt-2 hidden sm:[display:-webkit-box] text-sm text-ink-soft leading-relaxed line-clamp-3">
-                    {project.description}
-                  </p>
-                  <div className="mt-auto pt-3 flex items-end justify-between gap-3 text-xs text-ink-soft">
-                    <span>{project.tech.slice(0, 3).join(' · ')}</span>
-                    <span className="relative z-10 flex shrink-0 -m-2">
-                      {project.live && (
-                        <a href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`${project.title}: ${t('projects.btn.live')}`} className="p-2 text-ink hover:text-role-bright">
-                          <ExternalLink size={16} />
-                        </a>
-                      )}
-                      {project.github && (
-                        <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.title}: GitHub`} className="p-2 text-ink hover:text-role-bright">
-                          <Github size={16} />
-                        </a>
-                      )}
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
+          <div>
+            <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-raised">
+              <AnimatePresence initial={false}>
+                <motion.img
+                  key={active.id}
+                  src={active.image}
+                  alt=""
+                  className="absolute inset-0 w-full h-full object-cover"
+                  initial={{ clipPath: 'polygon(0% 0%, 0% 0%, -40% 100%, -40% 100%)', scale: 1.08 }}
+                  animate={{ clipPath: 'polygon(0% 0%, 140% 0%, 100% 100%, -40% 100%)', scale: 1 }}
+                  exit={{ opacity: 0.99 }}
+                  transition={{ duration: 0.65, ease: [0.77, 0, 0.175, 1] }}
+                />
+              </AnimatePresence>
+            </div>
+            <motion.div key={active.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.15 }} className="mt-5 min-h-[9.5rem]">
+              <p className="font-bold text-role-bright">{active.badge}</p>
+              <p className="mt-1.5 text-base leading-relaxed text-ink-soft line-clamp-3">{active.description}</p>
+              <div className="mt-3 flex items-center gap-5 font-bold text-ink">
+                <button type="button" onClick={() => setSelectedProject(active)} className="py-1 inline-flex items-center gap-2 hover:text-role-bright">
+                  {detailsLabel}
+                  <ArrowRight size={17} aria-hidden="true" />
+                </button>
+                {active.live && (
+                  <a href={active.live} target="_blank" rel="noopener noreferrer" className="py-1 hover:text-role-bright">{t('projects.btn.live')}</a>
+                )}
+                {active.github && (
+                  <a href={active.github} target="_blank" rel="noopener noreferrer" className="py-1 hover:text-role-bright">GitHub</a>
+                )}
+              </div>
+            </motion.div>
+          </div>
         </div>
       </div>
+      </div>
+
+      {/* Phones and tablets: swipe sideways */}
+      <ul className="project-rail lg:hidden mt-8 flex gap-4 overflow-x-auto px-4 sm:px-6 pb-2 snap-x snap-mandatory scroll-px-4 sm:scroll-px-6">
+        {projects.map((project) => (
+          <li key={project.id} className="snap-start shrink-0 w-[82vw] max-w-[24rem]">
+            <button type="button" onClick={() => setSelectedProject(project)} className="flex flex-col w-full h-full text-left rounded-2xl overflow-hidden bg-raised press">
+              <img src={project.image} alt="" loading="lazy" className="w-full aspect-[16/10] object-cover" />
+              <span className="flex-1 flex flex-col p-5">
+                <span className="text-sm font-bold text-role-bright">{project.badge}</span>
+                <span className="mt-1.5 font-display uppercase text-4xl leading-[0.95] text-ink">{project.name}</span>
+                <span className="mt-2.5 text-base leading-relaxed text-ink-soft line-clamp-3">{project.description}</span>
+                <span className="mt-auto pt-4 inline-flex items-center gap-2 font-bold text-ink">
+                  {detailsLabel}
+                  <ArrowRight size={17} aria-hidden="true" />
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
 
       {/* Details window. Rendered on the body so the menu bar cannot cover it. */}
       {createPortal(

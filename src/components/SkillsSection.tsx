@@ -1,9 +1,42 @@
 import { motion } from 'framer-motion';
+import { Brain, Database, Layout, Server } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import { SectionHeading } from './SectionHeading';
 
-const skillCategories = [
+/** In the order a request travels: screen, server, model, storage. */
+const layers = [
   {
-    title: 'Artificial Intelligence & Machine Learning',
+    icon: Layout,
+    en: 'Interface',
+    de: 'Oberfläche',
+    skills: [
+      'React.js',
+      'JavaScript (ESNext)',
+      'TypeScript',
+      'HTML5 / CSS3',
+      'Tailwind CSS',
+      'Vite & Modern Tooling'
+    ],
+  },
+  {
+    icon: Server,
+    en: 'Backend',
+    de: 'Backend',
+    skills: [
+      'FastAPI (Python)',
+      'Flask',
+      'Uvicorn Stack',
+      'RESTful APIs',
+      'Docker Containerization',
+      'System Design',
+      'Python Automation (PDFPlumber, Tabula)',
+      'Microservices Architecture'
+    ],
+  },
+  {
+    icon: Brain,
+    en: 'AI & Machine Learning',
+    de: 'KI & Machine Learning',
     skills: [
       'Large Language Models (LLMs)',
       'Generative AI & RAG',
@@ -17,20 +50,9 @@ const skillCategories = [
     ],
   },
   {
-    title: 'Backend Engineering & Architecture',
-    skills: [
-      'FastAPI (Python)',
-      'Flask',
-      'Uvicorn Stack',
-      'RESTful APIs',
-      'Docker Containerization',
-      'System Design',
-      'Python Automation (PDFPlumber, Tabula)',
-      'Microservices Architecture'
-    ],
-  },
-  {
-    title: 'Databases & Cloud Infrastructure',
+    icon: Database,
+    en: 'Data & Cloud',
+    de: 'Daten & Cloud',
     skills: [
       'MongoDB (NoSQL)',
       'PostgreSQL',
@@ -38,17 +60,6 @@ const skillCategories = [
       'Google Cloud Platform (GCP)',
       'Git & GitHub / GitLab',
       'Linux / Bash Scripting'
-    ],
-  },
-  {
-    title: 'Frontend & Interactive Web',
-    skills: [
-      'React.js',
-      'JavaScript (ESNext)',
-      'TypeScript',
-      'HTML5 / CSS3',
-      'Tailwind CSS',
-      'Vite & Modern Tooling'
     ],
   },
 ];
@@ -60,35 +71,57 @@ const languages = [
 ];
 
 export const SkillsSection = () => {
-  const { t } = useLanguage();
-
-  const rows = [
-    ...skillCategories,
-    { title: t('skills.lang.title'), skills: languages.map(({ name, level }) => `${name}: ${level}`) },
-  ];
+  const { t, language } = useLanguage();
 
   return (
-    <section id="skills" className="py-14 px-4 sm:px-6 relative scene">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        viewport={{ once: true }}
-        className="mx-auto max-w-6xl"
-      >
-        <h2 className="text-4xl sm:text-5xl md:text-6xl leading-[0.9] font-display text-ink uppercase">
-          {t('skills.title1')} {t('skills.title2')}
-        </h2>
+    <section id="skills" className="scene relative px-4 sm:px-6 py-16 lg:py-24">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading>{`${t('skills.title1')} ${t('skills.title2')}`}</SectionHeading>
 
-        <dl className="mt-8 border-b border-ink/15">
-          {rows.map(({ title, skills }) => (
-            <div key={title} className="grid gap-x-8 gap-y-1.5 py-4 border-t border-ink/15 md:grid-cols-[18rem_1fr]">
-              <dt className="font-bold leading-snug text-ink">{title}</dt>
-              <dd className="text-sm leading-relaxed text-ink-soft">{skills.join(' · ')}</dd>
+        {/* The four layers on one wire, with a request running through them */}
+        <div className="skill-wire relative mt-12">
+          <motion.span
+            aria-hidden="true"
+            className="skill-line"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+          >
+            <span className="skill-pulse" />
+          </motion.span>
+          <ul className="grid gap-9 lg:gap-0 lg:grid-cols-4">
+            {layers.map(({ icon: Icon, skills, ...names }, i) => (
+              <motion.li
+                key={names.en}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '0px 0px -8% 0px' }}
+                transition={{ duration: 0.6, delay: i * 0.12, ease: [0.23, 1, 0.32, 1] }}
+                className="relative pl-20 lg:pl-0 lg:pr-8"
+              >
+                <span className="skill-node" style={{ animationDelay: `${i * 1.5}s` }}>
+                  <Icon size={24} aria-hidden="true" />
+                </span>
+                <h3 className="lg:mt-6 font-display text-3xl leading-none text-ink">{names[language]}</h3>
+                <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 lg:block lg:space-y-1.5 text-base leading-snug text-ink-soft">
+                  {skills.map((skill) => <li key={skill}>{skill}</li>)}
+                </ul>
+              </motion.li>
+            ))}
+          </ul>
+        </div>
+
+        <h3 className="sr-only">{t('skills.lang.title')}</h3>
+        <dl className="mt-14 grid gap-6 sm:grid-cols-3 lg:gap-x-0 lg:grid-cols-4">
+          {languages.map(({ name, level }) => (
+            <div key={name}>
+              <dt className="font-display text-3xl leading-none text-ink">{name}</dt>
+              <dd className="mt-1.5 text-base text-ink-soft">{level}</dd>
             </div>
           ))}
         </dl>
-      </motion.div>
+      </div>
     </section>
   );
 };
