@@ -1,23 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Send, 
-  Github, 
-  Linkedin, 
-  Twitter, 
-  Copy, 
-  Check, 
-  Clock, 
-  ShieldCheck, 
-  Terminal,
-  CheckCircle2,
-  AlertCircle,
-  RefreshCw,
-  Cpu
-} from 'lucide-react';
+import { Send, Copy, Check, Clock, ShieldCheck, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/context/LanguageContext';
 import { sendContactEmail, EmailDispatchResponse } from '@/services/emailService';
@@ -109,17 +92,17 @@ export const ContactSection = () => {
   };
 
   return (
-    <section id="contact" className="py-20 px-4 sm:px-6 relative scene">
-      <div className="container mx-auto max-w-5xl relative">
+    <section id="contact" className="py-14 px-4 sm:px-6 relative scene">
+      <div className="mx-auto max-w-6xl relative">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           viewport={{ once: true }}
-          className="max-w-2xl mb-12"
+          className="max-w-2xl mb-8"
         >
-          <h2 className="text-5xl sm:text-6xl md:text-7xl leading-[0.9] font-display text-ink uppercase">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl leading-[0.9] font-display text-ink uppercase">
             {t('contact.title1')} <span>{t('contact.title2')}</span>
           </h2>
           <p className="mt-3 text-sm sm:text-base text-ink-soft leading-relaxed font-sans">
@@ -201,37 +184,6 @@ export const ContactSection = () => {
               </div>
             </div>
 
-            {/* Social Links */}
-            <div className="panel p-3.5 rounded-xl flex items-center justify-between text-xs">
-              <span className="text-ink-soft">Social Profiles:</span>
-              <div className="flex items-center gap-2">
-                <a
-                  href="https://github.com/richard-b-melath"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-1.5 rounded-md bg-ink/[0.06] hover:bg-ink hover:text-paper text-ink transition-colors"
-                  title="GitHub"
-                >
-                  <Github size={14} />
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/richardbmelath/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-1.5 rounded-md bg-ink/[0.06] hover:bg-ink hover:text-paper text-ink transition-colors"
-                  title="LinkedIn"
-                >
-                  <Linkedin size={14} />
-                </a>
-                <a
-                  href={`mailto:${primaryEmail}`}
-                  className="p-1.5 rounded-md bg-ink/[0.06] hover:bg-ink hover:text-paper text-ink transition-colors"
-                  title="Direct Mail"
-                >
-                  <Mail size={14} />
-                </a>
-              </div>
-            </div>
           </motion.div>
 
           {/* Right Column: Transmission Form (7 cols) */}
@@ -414,7 +366,7 @@ export const ContactSection = () => {
                       <textarea
                         name="message"
                         required
-                        rows={4}
+                        rows={3}
                         value={formData.message}
                         onChange={handleInputChange}
                         placeholder="Provide details about your project, team, or opportunity..."

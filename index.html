@@ -83,9 +83,83 @@
     }
 
     </script>
+
+    <!-- Opening screen: plain HTML and CSS so it shows before the app has loaded -->
+    <style>
+      #loader { position: fixed; inset: 0; z-index: 100; overflow: hidden; }
+      .loader-door { position: absolute; inset: 0; background: #0d0d10; transition: transform 700ms cubic-bezier(0.77, 0, 0.175, 1); }
+      .loader-door.is-left { clip-path: polygon(0 0, 62% 0, 38.2% 100%, 0 100%); }
+      .loader-door.is-right { clip-path: polygon(61.8% 0, 100% 0, 100% 100%, 38% 100%); }
+      .loader-door.is-lit { background: #c1440e; transition-delay: 110ms; }
+      .loader-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; transition: opacity 160ms ease-out; }
+      .loader-face svg { width: min(52vw, 15rem); overflow: visible; }
+      .loader-hood { opacity: 0; animation: loader-in 700ms 250ms ease-out forwards; }
+      .loader-eyes { transform-origin: 100px 118px; filter: drop-shadow(0 0 5px #ff7a1f) drop-shadow(0 0 16px #c1440e); animation: loader-wake 620ms 120ms both, loader-breathe 1.6s 1.3s ease-in-out infinite; }
+      .loader-name { position: relative; margin: 0; font: 900 clamp(1.9rem, 7vw, 3.25rem)/1 'Big Shoulders Display', sans-serif; text-transform: uppercase; white-space: nowrap; color: rgb(245 242 237 / 0.16); }
+      .loader-name span { position: absolute; inset: 0; color: #f5f2ed; animation: loader-fill 950ms 250ms cubic-bezier(0.77, 0, 0.175, 1) both; }
+      #loader.is-open { pointer-events: none; }
+      #loader.is-open .loader-face { opacity: 0; }
+      #loader.is-open .is-left { transform: translateX(-64%); }
+      #loader.is-open .is-right { transform: translateX(64%); }
+      @keyframes loader-in { to { opacity: 1; } }
+      @keyframes loader-wake { 0% { opacity: 0; transform: scaleY(0); } 30% { opacity: 1; transform: scaleY(0.25); } 42% { opacity: 0.25; transform: scaleY(0.2); } 100% { opacity: 1; transform: scaleY(1); } }
+      @keyframes loader-breathe { 50% { opacity: 0.6; } }
+      @keyframes loader-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+      @media (prefers-reduced-motion: reduce) {
+        #loader { transition: opacity 200ms; }
+        #loader * { animation: none !important; transition: none !important; }
+        .loader-hood { opacity: 1; }
+        #loader.is-open { opacity: 0; }
+        #loader.is-open .loader-door { transform: none; }
+      }
+    </style>
+    <noscript><style>#loader { display: none; }</style></noscript>
   </head>
 
   <body>
+    <div id="loader" role="status" aria-label="Loading">
+      <div class="loader-door is-left is-lit"></div>
+      <div class="loader-door is-right is-lit"></div>
+      <div class="loader-door is-left"></div>
+      <div class="loader-door is-right"></div>
+      <div class="loader-face" aria-hidden="true">
+        <svg viewBox="0 0 200 210" fill="none">
+          <defs>
+            <linearGradient id="loader-rim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffa36b" />
+              <stop offset="0.55" stop-color="#c1440e" />
+              <stop offset="1" stop-color="#c1440e" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <g class="loader-hood" stroke="url(#loader-rim)" stroke-linejoin="round">
+            <path fill="#17171c" stroke-width="2.5" d="M100 6 C58 18 34 62 32 112 C31 140 24 158 4 176 L34 206 H166 L196 176 C176 158 169 140 168 112 C166 62 142 18 100 6 Z" />
+            <path fill="#08080a" stroke-width="1.5" d="M100 40 C72 52 56 84 56 118 C56 152 74 180 100 194 C126 180 144 152 144 118 C144 84 128 52 100 40 Z" />
+          </g>
+          <g class="loader-eyes" fill="#ffd9b8">
+            <path d="M65 106 L94 121 C88 130 72 127 65 106 Z" />
+            <path d="M135 106 L106 121 C112 130 128 127 135 106 Z" />
+          </g>
+        </svg>
+        <p class="loader-name">Richard Biju Melath<span>Richard Biju Melath</span></p>
+      </div>
+    </div>
+    <script>
+      // The app waits for this: the short animation, the fonts and the hero picture, but never over 4 seconds.
+      (function () {
+        if (location.pathname !== '/') {
+          document.getElementById('loader').remove();
+          return;
+        }
+        var wait = function (ms) { return new Promise(function (done) { setTimeout(done, ms); }); };
+        var hero = new Image();
+        hero.src = '/orchestrator.webp';
+        var assets = Promise.all([
+          hero.decode().catch(function () {}),
+          document.fonts.load("900 1em 'Big Shoulders Display'").catch(function () {}),
+        ]);
+        window.loaderReady = Promise.all([wait(1300), Promise.race([assets, wait(4000)])]);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

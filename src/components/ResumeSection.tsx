@@ -1,18 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  Download, 
-  Eye, 
-  FileText, 
-  Briefcase, 
-  GraduationCap, 
-  Award, 
-  Calendar, 
-  Building2, 
-  CheckCircle2, 
-  Terminal,
-  MapPin
-} from 'lucide-react';
+import { Download, Eye, ChevronDown, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
 const experiences = [
@@ -182,120 +170,58 @@ const certifications = [
   'Artificial Intelligence Foundation – Infosys Springboard',
 ];
 
+const cvFiles = [
+  { label: 'CV (English)', href: '/Resume/Richard_Biju_Melath_Eng.pdf' },
+  { label: 'Lebenslauf (Deutsch)', href: '/Resume/Richard_Biju_Melath_Ger.pdf' },
+];
+
 export const ResumeSection = () => {
   const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<'experience' | 'education' | 'certifications'>('experience');
 
   return (
-    <section id="resume" className="py-20 px-4 sm:px-6 relative scene">
-      <div className="container mx-auto max-w-5xl">
+    <section id="resume" className="py-14 px-4 sm:px-6 relative scene">
+      <div className="mx-auto max-w-6xl">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           viewport={{ once: true }}
-          className="max-w-2xl mb-10"
+          className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6"
         >
-          <h2 className="text-5xl sm:text-6xl md:text-7xl leading-[0.9] font-display text-ink uppercase">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl leading-[0.9] font-display text-ink uppercase">
             {t('resume.title1')} <span>{t('resume.title2')}</span>
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-ink-soft leading-relaxed font-sans">
-            {t('resume.desc')}
-          </p>
 
-          {/* Dual Resume Download Hub: English & German CV options */}
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl">
-            {/* English CV Card */}
-            <div className="p-4 rounded-xl panel text-left flex flex-col justify-between group">
-              <div>
-                <div className="flex items-start justify-between gap-3 mb-2.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-ink/[0.06] border border-ink/15 flex items-center justify-center text-ink shrink-0 group-hover:scale-105 transition-transform">
-                      <FileText size={16} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-ink tracking-tight">Curriculum Vitae (English)</div>
-                      <div className="text-xs text-ink-soft mt-0.5">Primary International • PDF (90 KB)</div>
-                    </div>
-                  </div>
-                  <span className="text-xs uppercase px-1.5 py-0.5 rounded font-bold bg-ink text-paper shrink-0">
-                    EN
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-3 border-t border-ink/15 mt-2">
+          {/* CV downloads, English and German */}
+          <div className="grid gap-2 shrink-0">
+            {cvFiles.map(({ label, href }) => (
+              <div key={href} className="flex items-center gap-2">
                 <a
-                  href="/Resume/Richard_Biju_Melath_Eng.pdf"
-                  download="Richard_Biju_Melath_Eng.pdf"
-                  className="flex-1"
+                  href={href}
+                  download
+                  className="flex-1 h-10 px-4 rounded-lg bg-ink text-paper font-semibold text-sm flex items-center gap-2 hover:bg-role-bright transition-colors"
                 >
-                  <button className="w-full h-8 px-3 rounded-lg bg-ink text-paper font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-role-bright transition-colors cursor-pointer">
-                    <Download size={12} />
-                    <span>{language === 'de' ? 'Download (EN)' : 'Download (EN)'}</span>
-                  </button>
+                  <Download size={14} />
+                  {label}
                 </a>
                 <a
-                  href="/Resume/Richard_Biju_Melath_Eng.pdf"
+                  href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-8 px-2.5 rounded-lg border border-ink/15 bg-ink/[0.06] hover:bg-ink/15 text-ink text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer"
-                  title="View in new tab"
+                  aria-label={`${language === 'de' ? 'Vorschau' : 'View'}: ${label}`}
+                  className="h-10 w-10 rounded-lg border border-ink/20 hover:bg-ink/10 text-ink flex items-center justify-center transition-colors"
                 >
-                  <Eye size={12} />
-                  <span className="text-xs">{language === 'de' ? 'Vorschau' : 'View'}</span>
+                  <Eye size={15} />
                 </a>
               </div>
-            </div>
-
-            {/* German CV Card */}
-            <div className="p-4 rounded-xl panel text-left flex flex-col justify-between group">
-              <div>
-                <div className="flex items-start justify-between gap-3 mb-2.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-ink/[0.06] border border-ink/15 flex items-center justify-center text-ink shrink-0 group-hover:scale-105 transition-transform">
-                      <FileText size={16} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-ink tracking-tight">Lebenslauf (Deutsch)</div>
-                      <div className="text-xs text-ink-soft mt-0.5">Deutsche Version • PDF (91 KB)</div>
-                    </div>
-                  </div>
-                  <span className="text-xs uppercase px-1.5 py-0.5 rounded font-bold bg-ink text-paper shrink-0">
-                    DE
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-3 border-t border-ink/15 mt-2">
-                <a
-                  href="/Resume/Richard_Biju_Melath_Ger.pdf"
-                  download="Richard_Biju_Melath_Ger.pdf"
-                  className="flex-1"
-                >
-                  <button className="w-full h-8 px-3 rounded-lg bg-ink text-paper font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-role-bright transition-colors cursor-pointer">
-                    <Download size={12} />
-                    <span>{language === 'de' ? 'Download (DE)' : 'Download (DE)'}</span>
-                  </button>
-                </a>
-                <a
-                  href="/Resume/Richard_Biju_Melath_Ger.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="h-8 px-2.5 rounded-lg border border-ink/15 bg-ink/[0.06] hover:bg-ink/15 text-ink text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer"
-                  title="In neuem Tab ansehen"
-                >
-                  <Eye size={12} />
-                  <span className="text-xs">{language === 'de' ? 'Vorschau' : 'View'}</span>
-                </a>
-              </div>
-            </div>
+            ))}
           </div>
         </motion.div>
 
         {/* Tab Selection */}
-        <div className="flex flex-wrap gap-2 mb-10 text-xs">
+        <div className="flex flex-wrap gap-2 mb-5 text-xs">
           <button
             onClick={() => setActiveTab('experience')}
             className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
@@ -328,121 +254,68 @@ export const ResumeSection = () => {
           </button>
         </div>
 
-        {/* Tab 1: Experience Timeline */}
+        {/* Tab 1: one row per job; opening a row shows the details */}
         {activeTab === 'experience' && (
-          <div className="space-y-6">
+          <div className="panel rounded-xl divide-y divide-ink/15">
             {experiences.map(({ de, ...en }) => (language === 'de' ? { ...en, ...de } : en)).map((exp, index) => (
-              <motion.div
-                key={exp.period}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: index * 0.08 }}
-                viewport={{ once: true }}
-                className="panel panel-hover p-5 sm:p-6 rounded-xl"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
-                  <div>
-                    <span className="text-xs uppercase px-2 py-0.5 rounded bg-ink/[0.06] border border-ink/15 text-ink">
-                      {exp.type}
+              <details key={exp.period} open={index === 0} className="group">
+                <summary className="flex items-start gap-4 p-4 sm:px-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  <span className="flex-1 min-w-0 grid gap-x-6 gap-y-1 md:grid-cols-[1fr_auto]">
+                    <span>
+                      <span className="block text-base font-bold text-ink leading-snug">{exp.role}</span>
+                      <span className="block text-sm text-ink-soft">{exp.company}, {exp.location}</span>
                     </span>
-                    <h3 className="text-base sm:text-lg font-bold text-ink mt-1.5">
-                      {exp.role}
-                    </h3>
-                    <div className="text-xs text-ink-soft flex items-center gap-1.5 mt-0.5">
-                      <Building2 size={13} className="text-ink" />
-                      <span>{exp.company}</span>
-                      <span className="text-ink-soft">•</span>
-                      <span>{exp.location}</span>
-                    </div>
-                  </div>
-
-                  <div className="text-xs text-ink-soft self-start sm:self-auto mt-2 sm:mt-0 px-2 py-1 rounded bg-ink/[0.06] border border-ink/15 flex items-center gap-1">
-                    <Calendar size={12} />
-                    <span>{exp.period}</span>
-                  </div>
-                </div>
-
-                <p className="text-sm text-ink leading-relaxed mt-2 font-sans">
-                  {exp.summary}
-                </p>
-
-                <ul className="mt-3 space-y-1.5 font-sans">
-                  {exp.highlights.map((item, i) => (
-                    <li key={i} className="text-xs text-ink-soft flex items-start gap-2">
-                      <CheckCircle2 size={13} className="text-ink shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-4 pt-3 border-t border-ink/15 flex flex-wrap gap-1">
-                  {exp.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="px-2 py-0.5 text-xs rounded bg-ink/[0.06] text-ink border border-ink/15"
-                    >
-                      {t}
+                    <span className="text-sm text-ink-soft md:text-right">
+                      <span className="block">{exp.period}</span>
+                      <span className="hidden md:block">{exp.type}</span>
                     </span>
-                  ))}
+                  </span>
+                  <ChevronDown size={18} className="mt-0.5 shrink-0 text-ink-soft transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                </summary>
+
+                <div className="px-4 sm:px-5 pb-5">
+                  <p className="text-sm text-ink leading-relaxed max-w-3xl">{exp.summary}</p>
+                  <ul className="mt-3 grid gap-x-8 gap-y-2 md:grid-cols-2">
+                    {exp.highlights.map((item) => (
+                      <li key={item} className="text-sm text-ink-soft flex items-start gap-2">
+                        <CheckCircle2 size={14} className="text-ink shrink-0 mt-[3px]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-sm font-semibold text-ink">{exp.tech.join(' · ')}</p>
                 </div>
-              </motion.div>
+              </details>
             ))}
           </div>
         )}
 
         {/* Tab 2: Education List */}
         {activeTab === 'education' && (
-          <div className="space-y-4">
-            {education.map((edu, index) => (
-              <motion.div
-                key={edu.degree}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: index * 0.06 }}
-                viewport={{ once: true }}
-                className="panel p-4 sm:p-5 rounded-xl"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
-                  <h4 className="text-sm sm:text-base font-bold text-ink">
-                    {edu.degree}
-                  </h4>
-                  <span className="text-xs text-ink-soft">{edu.period}</span>
+          <ul className="panel rounded-xl divide-y divide-ink/15">
+            {education.map((edu) => (
+              <li key={edu.degree} className="p-4 sm:px-5 grid gap-x-6 gap-y-1 md:grid-cols-[1fr_auto]">
+                <div>
+                  <h3 className="text-base font-bold text-ink leading-snug">{edu.degree}</h3>
+                  <p className="text-sm text-ink-soft">{edu.institution}, {edu.location}</p>
+                  <p className="text-sm text-ink-soft">{edu.highlight}</p>
                 </div>
-
-                <div className="text-xs text-ink-soft font-sans">
-                  {edu.institution} • {edu.location}
+                <div className="text-sm text-ink-soft md:text-right">
+                  <p>{edu.period}</p>
+                  <p className="font-semibold text-ink">{edu.score}</p>
                 </div>
-
-                <div className="mt-3 pt-2.5 border-t border-ink/15 flex items-center justify-between text-xs">
-                  <span className="text-ink-soft font-sans">{edu.highlight}</span>
-                  <span className="text-paper bg-ink font-bold px-2 py-0.5 rounded text-xs">
-                    {edu.score}
-                  </span>
-                </div>
-              </motion.div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
 
         {/* Tab 3: Certifications */}
         {activeTab === 'certifications' && (
-          <div className="panel p-5 rounded-xl space-y-2">
-            {certifications.map((cert, index) => (
-              <motion.div
-                key={cert}
-                initial={{ opacity: 0, x: 10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.25, delay: index * 0.03 }}
-                viewport={{ once: true }}
-                className="p-2.5 rounded-lg bg-ink/[0.06] border border-ink/15 flex items-center gap-2.5"
-              >
-                <div className="w-1.5 h-1.5 rounded-full bg-ink shrink-0" />
-                <span className="text-xs font-sans text-ink">
-                  {cert}
-                </span>
-              </motion.div>
+          <ul className="panel p-5 rounded-xl grid gap-x-8 gap-y-3 md:grid-cols-2 text-sm text-ink">
+            {certifications.map((cert) => (
+              <li key={cert}>{cert}</li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </section>

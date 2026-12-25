@@ -124,6 +124,7 @@
 
   /* Each section is a dark stage caught by the edge of the spotlight */
   .scene {
+    scroll-margin-top: 2.75rem;
     isolation: isolate;
     overflow: hidden;
     background: rgb(var(--paper));

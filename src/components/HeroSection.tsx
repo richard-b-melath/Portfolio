@@ -161,7 +161,7 @@ export const HeroSection = () => {
       </div>
 
       {/* Career facts, set like a billing block */}
-      <dl id="highlights" className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8">
+      <dl id="highlights" className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6">
         {facts.map(({ value, label, desc }) => (
           <div key={label}>
             <dt className="text-sm font-bold">{label}</dt>

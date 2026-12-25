@@ -167,13 +167,10 @@ const Index = () => {
       />
 
       {/* Footer */}
-      <footer className="px-4 sm:px-6 pt-14 pb-24 md:pb-20 bg-paper text-ink border-t border-ink/15 relative z-10">
-        <div className="mx-auto max-w-6xl grid gap-10 md:grid-cols-[1.4fr_1fr] items-end">
+      <footer className="px-4 sm:px-6 pt-10 pb-20 md:pb-10 bg-paper text-ink border-t border-ink/15 relative z-10">
+        <div className="mx-auto max-w-6xl grid gap-6 md:grid-cols-[1.4fr_1fr] items-end">
           <div>
-            <p className="font-display text-5xl sm:text-6xl leading-none">Richard Biju Melath</p>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft max-w-sm">
-              AI & Software Developer specializing in multi-agent systems, large language model architectures, and scalable cloud backends.
-            </p>
+            <p className="font-display text-4xl sm:text-5xl leading-none">Richard Biju Melath</p>
             <div className="mt-5 flex items-center gap-2">
               {socials.map(({ label, href, icon: Icon }) => (
                 <a
@@ -203,7 +200,7 @@ const Index = () => {
             </button>
           </nav>
 
-          <p className="md:col-span-2 pt-6 border-t border-ink/15 text-sm text-ink-soft">
+          <p className="md:col-span-2 pt-4 border-t border-ink/15 text-sm text-ink-soft">
             © {new Date().getFullYear()} Richard Biju Melath. Built with React, TypeScript and Tailwind.
           </p>
         </div>
