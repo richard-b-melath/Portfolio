@@ -67,7 +67,7 @@ const Frame = ({ id, label, hat, children }: { id: string; label: string; hat?: 
   );
 };
 
-/** The Orchestrator is a painted picture rather than a drawing, so its orange light is baked in. */
+/** The Orchestrator is a painted picture rather than a drawing, so its blue light is baked in. */
 const Orchestrator = ({ label }: { label: string }) => (
   <Frame id="orchestrator" label={label} hat="translate(58 39) scale(.85)">
     <image href="/orchestrator.webp" x="-62" y="23" width="887" height="880" />

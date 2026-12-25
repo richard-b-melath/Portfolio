@@ -10,8 +10,8 @@
     --paper: 13 13 16;
     --raised: 23 23 28;
 
-    --role: 193 68 14;
-    --role-bright: 255 163 107;
+    --role: 41 88 224;
+    --role-bright: 155 183 255;
 
     --background: 240 10% 6%;
     --foreground: 38 29% 95%;
@@ -21,7 +21,7 @@
     --popover-foreground: 38 29% 95%;
     --primary: 38 29% 95%;
     --primary-foreground: 240 10% 6%;
-    --primary-glow: 24 100% 71%;
+    --primary-glow: 223 100% 80%;
     --secondary: 240 8% 16%;
     --secondary-foreground: 38 29% 95%;
     --secondary-glow: 240 8% 30%;
@@ -33,14 +33,14 @@
     --destructive-foreground: 0 0% 100%;
     --border: 240 6% 25%;
     --input: 240 6% 30%;
-    --ring: 24 100% 71%;
+    --ring: 223 100% 80%;
     --radius: 0.5rem;
 
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   }
 
-  [data-role='orchestrator'] { --role: 193 68 14; --role-bright: 255 163 107; }
-  [data-role='architect'] { --role: 41 88 224; --role-bright: 155 183 255; }
+  [data-role='orchestrator'] { --role: 41 88 224; --role-bright: 155 183 255; }
+  [data-role='architect'] { --role: 193 68 14; --role-bright: 255 163 107; }
   [data-role='researcher'] { --role: 10 125 92; --role-bright: 98 222 180; }
 
   * {
